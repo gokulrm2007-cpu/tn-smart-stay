@@ -4,6 +4,9 @@
 
 A complete, responsive, database-driven Flask + MySQL 8+ + Bootstrap 5 + Scikit-learn web application built for B.Sc Computer Science final-year project and professional internship demonstration.
 
+- **Live Netlify Static Preview:** https://tn-smart-stay.netlify.app
+- **Detailed Source Code & Viva Explanation:** [PROJECT_EXPLANATION.md](PROJECT_EXPLANATION.md)
+
 ---
 
 ## Key Features

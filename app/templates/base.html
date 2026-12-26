@@ -52,7 +52,7 @@
               <a class="nav-link {% if request.endpoint == 'main.home' %}active{% endif %}" href="{{ url_for('main.home') }}">Home</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link {% if request.blueprint == 'districts' %}active{% endif %}" href="{{ url_for('districts.list_districts') }}">Explore Districts</a>
+              <a class="nav-link {% if request.blueprint == 'districts' %}active{% endif %}" href="{{ url_for('districts.list_districts') }}">38 Districts</a>
             </li>
             <li class="nav-item">
               <a class="nav-link {% if request.endpoint == 'pg.find_pg' %}active{% endif %}" href="{{ url_for('pg.find_pg') }}">Find PG</a>
@@ -64,23 +64,26 @@
               <a class="nav-link {% if request.endpoint == 'pg.womens_pg' %}active{% endif %}" href="{{ url_for('pg.womens_pg') }}">Women's PG</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link {% if request.endpoint == 'pg.coliving_pg' %}active{% endif %}" href="{{ url_for('pg.coliving_pg') }}">Co-Living PG</a>
+              <a class="nav-link {% if request.endpoint == 'pg.coliving_pg' %}active{% endif %}" href="{{ url_for('pg.coliving_pg') }}">Co-Living</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle {% if request.blueprint == 'predictions' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                ML Predictions
+              </a>
+              <ul class="dropdown-menu shadow-sm border-0 rounded-3">
+                <li><a class="dropdown-item py-2" href="{{ url_for('predictions.house_price_prediction') }}"><i class="bi bi-house-check me-2 text-navy"></i>House Price Prediction</a></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('predictions.pg_rent_prediction') }}"><i class="bi bi-calculator me-2 text-emerald"></i>PG Rent Prediction</a></li>
+              </ul>
             </li>
             <li class="nav-item">
-              <a class="nav-link {% if request.endpoint == 'predictions.house_price_prediction' %}active{% endif %}" href="{{ url_for('predictions.house_price_prediction') }}">House Price Prediction</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link {% if request.endpoint == 'predictions.pg_rent_prediction' %}active{% endif %}" href="{{ url_for('predictions.pg_rent_prediction') }}">PG Rent Prediction</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">About Us</a>
+              <a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">About</a>
             </li>
             <li class="nav-item">
               <a class="nav-link {% if request.endpoint == 'main.contact' %}active{% endif %}" href="{{ url_for('main.contact') }}">Contact</a>
             </li>
           </ul>
 
-          <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2 flex-nowrap flex-shrink-0">
             {% if current_user.is_authenticated %}
               <div class="dropdown">
                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill px-3 d-flex align-items-center gap-1"
@@ -114,7 +117,7 @@
               </div>
             {% else %}
               <div class="dropdown">
-                <button class="btn btn-sm btn-tns-outline dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <button class="btn btn-sm btn-tns-outline dropdown-toggle rounded-pill px-3 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                   <i class="bi bi-person me-1"></i>Login / Register
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">

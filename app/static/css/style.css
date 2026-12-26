@@ -511,11 +511,24 @@ a:hover {
 }
 
 /* Form Accessibility & Validation (:user-invalid only) */
-.form-control, .form-select {
+.form-control {
   border-color: #cbd5e1;
   border-radius: 10px;
-  padding: 0.6rem 0.85rem;
+  padding: 0.58rem 0.85rem;
   font-size: max(0.95rem, 1em);
+}
+.form-select {
+  border-color: #cbd5e1;
+  border-radius: 10px;
+  padding: 0.58rem 2.25rem 0.58rem 0.85rem;
+  font-size: max(0.95rem, 1em);
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+.form-select-sm {
+  padding: 0.35rem 2rem 0.35rem 0.7rem;
+  font-size: 0.875rem;
 }
 .form-control:focus, .form-select:focus {
   border-color: var(--tns-teal);

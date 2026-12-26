@@ -24,3 +24,7 @@ uploads/districts/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Netlify local state
+.netlify/
+.netlify

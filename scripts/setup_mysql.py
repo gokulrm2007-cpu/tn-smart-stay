@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
+r"""
 Automated MySQL 8+ Database Setup & Verification Helper for TN Smart Stay
 -------------------------------------------------------------------------
 Usage (Windows PowerShell):

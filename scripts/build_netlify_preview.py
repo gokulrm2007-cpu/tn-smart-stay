@@ -617,6 +617,9 @@ def build():
     with open(os.path.join(OUT, "404.html"), "w", encoding="utf-8") as f:
         f.write(_page_shell("Page Not Found – TN Smart Stay", '<section class="py-5 text-center"><div class="container"><h1 class="display-2 fw-bold text-navy">404</h1><p>Page not found.</p><a href="/index.html" class="btn btn-tns-primary">Go Home</a></div></section>'))
 
+    with open(os.path.join(OUT, "netlify.toml"), "w", encoding="utf-8") as f:
+        f.write('[build]\n  publish = "."\n\n[[redirects]]\n  from = "/*"\n  to = "/404.html"\n  status = 404\n')
+
     print(f"Netlify static preview built successfully in: {OUT}")
     print(f"Exported {len(dist_data)} districts and {len(pg_data)} PG listings to JSON.")
 

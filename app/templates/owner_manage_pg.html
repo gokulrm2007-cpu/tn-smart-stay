@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Manage {{ pg.name }} – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <a href="{{ url_for('owner.dashboard') }}" class="text-light small opacity-75">&larr; Owner Dashboard</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-2">
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{ pg.name }}</h1>
+        <p class="small opacity-85 mb-0">{{ pg.area.name }}, {{ pg.district.name }} &middot; Status: <strong>{{ pg.verification_status }}</strong></p>
+      </div>
+      <a href="{{ url_for('pg.pg_detail', slug=pg.slug) }}" class="btn btn-outline-light btn-sm rounded-pill px-3" target="_blank">
+        <i class="bi bi-box-arrow-up-right me-1"></i>View Public Page
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Rooms & Availability Management -->
+      <div class="col-lg-6" id="rooms-tab">
+        <div class="glass-card p-4 mb-4">
+          <h2 class="h5 mb-3"><i class="bi bi-door-open text-teal me-1"></i>Rooms &amp; Live Bed Availability</h2>
+          {% for r in pg.rooms %}
+            <form method="POST" action="{{ url_for('owner.update_availability', room_id=r.id) }}" class="border rounded-3 p-3 mb-2 bg-light">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="text-navy">{{ r.room_type }} <span class="badge bg-white text-dark border ms-1">{{ 'AC' if r.is_ac else 'Non-AC' }}</span></strong>
+                <span class="small text-muted">{{ r.available_beds }}/{{ r.total_beds }} free</span>
+              </div>
+              <div class="row g-2 align-items-end">
+                <div class="col-4">
+                  <label class="form-label small mb-1">Rent (₹/mo)</label>
+                  <input type="number" name="monthly_rent" value="{{ r.monthly_rent }}" min="1500" class="form-control form-control-sm">
+                </div>
+                <div class="col-3">
+                  <label class="form-label small mb-1">Total</label>
+                  <input type="number" name="total_beds" value="{{ r.total_beds }}" min="1" class="form-control form-control-sm">
+                </div>
+                <div class="col-3">
+                  <label class="form-label small mb-1">Available</label>
+                  <input type="number" name="available_beds" value="{{ r.available_beds }}" min="0" class="form-control form-control-sm">
+                </div>
+                <div class="col-2 d-grid">
+                  <button type="submit" class="btn btn-sm btn-tns-primary">Save</button>
+                </div>
+              </div>
+            </form>
+          {% endfor %}
+
+          <!-- Add New Room Type -->
+          <hr class="my-3">
+          <h3 class="h6 mb-2">Add Another Room Type</h3>
+          <form method="POST" action="{{ url_for('owner.add_room', pg_id=pg.id) }}" class="row g-2 align-items-end">
+            {{ room_form.hidden_tag() }}
+            <div class="col-6">{{ room_form.room_type.label(class="form-label small mb-1") }}{{ room_form.room_type(class="form-select form-select-sm") }}</div>
+            <div class="col-6">{{ room_form.monthly_rent.label(class="form-label small mb-1") }}{{ room_form.monthly_rent(class="form-control form-control-sm", placeholder="7000") }}</div>
+            <div class="col-4">{{ room_form.total_beds.label(class="form-label small mb-1") }}{{ room_form.total_beds(class="form-control form-control-sm", value="8") }}</div>
+            <div class="col-4">{{ room_form.available_beds.label(class="form-label small mb-1") }}{{ room_form.available_beds(class="form-control form-control-sm", value="4") }}</div>
+            <div class="col-4 d-flex gap-2 small pb-1">
+              <label>{{ room_form.is_ac(class="form-check-input me-1") }}AC</label>
+              <label>{{ room_form.attached_bathroom(class="form-check-input me-1") }}Bath</label>
+            </div>
+            <div class="col-12 d-grid mt-2">{{ room_form.submit(class="btn btn-sm btn-tns-navy") }}</div>
+          </form>
+        </div>
+
+        <!-- Photo Gallery Manager -->
+        <div class="glass-card p-4">
+          <h2 class="h5 mb-3"><i class="bi bi-images text-teal me-1"></i>Photo Gallery ({{ pg.images | length }})</h2>
+          <div class="row g-2 mb-3">
+            {% for img in pg.images %}
+              <div class="col-4">
+                <div class="position-relative rounded-3 overflow-hidden border">
+                  <img src="{{ img.image_url }}" alt="{{ img.caption }}" class="w-100 object-fit-cover" style="height: 92px;"
+                       onerror="this.src='{{ url_for('static', filename='images/pg-fallback.svg') }}'">
+                  <form method="POST" action="{{ url_for('owner.delete_image', image_id=img.id) }}" class="position-absolute top-0 end-0 p-1" data-confirm="Delete this photo?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger py-0 px-1 rounded-circle" aria-label="Delete image">&times;</button>
+                  </form>
+                  <span class="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-50 text-white text-center" style="font-size: 0.65rem;">{{ img.image_type }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <form method="POST" action="{{ url_for('owner.upload_images', pg_id=pg.id) }}" enctype="multipart/form-data" class="border-top pt-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-2">
+              <div class="col-md-5">
+                <select name="image_type" class="form-select form-select-sm">
+                  <option value="building">Building</option>
+                  <option value="bedroom">Bedroom</option>
+                  <option value="bathroom">Bathroom</option>
+                  <option value="dining">Dining Area</option>
+                  <option value="facility">Facility</option>
+                </select>
+              </div>
+              <div class="col-md-7">
+                <input type="text" name="caption" class="form-control form-control-sm" placeholder="Photo caption (optional)">
+              </div>
+              <div class="col-12">
+                <input type="file" name="photos" multiple accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-12 d-grid">
+                <button type="submit" class="btn btn-sm btn-tns-primary"><i class="bi bi-cloud-upload me-1"></i>Upload Photos</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Edit PG Details Form -->
+      <div class="col-lg-6">
+        <div class="glass-card p-4">
+          <h2 class="h5 mb-3"><i class="bi bi-pencil-square text-teal me-1"></i>Edit PG Details</h2>
+          <form method="POST" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            <div class="mb-2">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">{{ form.district_id.label(class="form-label") }}{{ form.district_id(class="form-select") }}</div>
+              <div class="col-6">{{ form.area_name.label(class="form-label") }}{{ form.area_name(class="form-control") }}</div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-4">{{ form.category.label(class="form-label") }}{{ form.category(class="form-select") }}</div>
+              <div class="col-4">{{ form.furnished_status.label(class="form-label") }}{{ form.furnished_status(class="form-select") }}</div>
+              <div class="col-4">{{ form.security_deposit.label(class="form-label") }}{{ form.security_deposit(class="form-control") }}</div>
+            </div>
+            <div class="mb-2">{{ form.full_address.label(class="form-label") }}{{ form.full_address(class="form-control") }}</div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">{{ form.latitude.label(class="form-label") }}{{ form.latitude(class="form-control") }}</div>
+              <div class="col-6">{{ form.longitude.label(class="form-label") }}{{ form.longitude(class="form-control") }}</div>
+            </div>
+            <div class="mb-2">
+              <div class="form-check form-switch">{{ form.food_available(class="form-check-input") }} {{ form.food_available.label(class="form-check-label") }}</div>
+              <div class="form-check form-switch">{{ form.ac_available(class="form-check-input") }} {{ form.ac_available.label(class="form-check-label") }}</div>
+            </div>
+            <div class="mb-2">{{ form.food_details.label(class="form-label") }}{{ form.food_details(class="form-control") }}</div>
+            <div class="mb-2">{{ form.policy_notes.label(class="form-label") }}{{ form.policy_notes(class="form-control") }}</div>
+            <div class="mb-2">{{ form.security_details.label(class="form-label") }}{{ form.security_details(class="form-control") }}</div>
+            <div class="mb-2">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows=3) }}</div>
+            <div class="mb-3">{{ form.rules.label(class="form-label") }}{{ form.rules(class="form-control", rows=3) }}</div>
+
+            <div class="mb-3">
+              <span class="form-label d-block">Facilities</span>
+              <div class="row g-1">
+                {% for fac in facilities %}
+                  <div class="col-6">
+                    <label class="form-check-label small d-flex align-items-center gap-1">
+                      <input type="checkbox" name="facility_ids" value="{{ fac.id }}" class="form-check-input mt-0" {% if fac.id in selected_fac_ids %}checked{% endif %}>
+                      {{ fac.name }}
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-tns-primary">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

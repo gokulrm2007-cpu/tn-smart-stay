@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Add New PG Listing – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <a href="{{ url_for('owner.dashboard') }}" class="text-light small opacity-75">&larr; Back to Owner Dashboard</a>
+    <h1 class="h2 fw-bold mt-2 mb-1">List Your PG Property</h1>
+    <p class="small opacity-85 mb-0">Provide accurate details, facilities, initial room availability, and multiple photos. Admin verification is required for the Verified badge.</p>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <form method="POST" enctype="multipart/form-data" class="glass-card p-4 p-lg-5">
+      {{ form.hidden_tag() }}
+      <h2 class="h5 mb-3 pb-2 border-bottom">1. Basic Information</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          {{ form.name.label(class="form-label") }}
+          {{ form.name(class="form-control", placeholder="e.g., Green Nest Men's PG") }}
+          {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-3">
+          {{ form.category.label(class="form-label") }}
+          {{ form.category(class="form-select") }}
+        </div>
+        <div class="col-md-3">
+          {{ form.furnished_status.label(class="form-label") }}
+          {{ form.furnished_status(class="form-select") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.district_id.label(class="form-label") }}
+          {{ form.district_id(class="form-select") }}
+        </div>
+        <div class="col-md-5">
+          {{ form.area_name.label(class="form-label") }}
+          {{ form.area_name(class="form-control", placeholder="e.g., Velachery / Peelamedu") }}
+        </div>
+        <div class="col-md-3">
+          {{ form.pincode.label(class="form-label") }}
+          {{ form.pincode(class="form-control", placeholder="600042") }}
+        </div>
+        <div class="col-12">
+          {{ form.full_address.label(class="form-label") }}
+          {{ form.full_address(class="form-control", placeholder="Door No, Street, Landmark, Locality") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.security_deposit.label(class="form-label") }}
+          {{ form.security_deposit(class="form-control") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.latitude.label(class="form-label") }}
+          {{ form.latitude(class="form-control", placeholder="e.g., 12.9791") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.longitude.label(class="form-label") }}
+          {{ form.longitude(class="form-control", placeholder="e.g., 80.2209") }}
+        </div>
+      </div>
+
+      <h2 class="h5 mb-3 pb-2 border-bottom">2. Initial Room &amp; Availability</h2>
+      <div class="row g-3 mb-4 bg-soft-teal p-3 rounded-3">
+        <div class="col-md-3">
+          <label class="form-label" for="init_room_type">Room Type</label>
+          <select id="init_room_type" name="init_room_type" class="form-select">
+            <option value="Single">Single Occupancy</option>
+            <option value="Double" selected>Double Sharing</option>
+            <option value="Triple">Triple Sharing</option>
+            <option value="Four Sharing">Four Sharing</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="init_monthly_rent">Monthly Rent (₹)</label>
+          <input type="number" id="init_monthly_rent" name="init_monthly_rent" value="7500" min="1500" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="init_total_beds">Total Beds</label>
+          <input type="number" id="init_total_beds" name="init_total_beds" value="10" min="1" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="init_available_beds">Available Beds</label>
+          <input type="number" id="init_available_beds" name="init_available_beds" value="6" min="0" class="form-control" required>
+        </div>
+      </div>
+
+      <h2 class="h5 mb-3 pb-2 border-bottom">3. Policy, Facilities &amp; Descriptions</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="form-check form-switch mb-2">{{ form.food_available(class="form-check-input") }} {{ form.food_available.label(class="form-check-label") }}</div>
+          {{ form.food_details(class="form-control", placeholder="e.g., 3 South Indian meals daily") }}
+        </div>
+        <div class="col-md-6">
+          <div class="form-check form-switch mb-2">{{ form.ac_available(class="form-check-input") }} {{ form.ac_available.label(class="form-check-label") }}</div>
+          {{ form.security_details(class="form-control", placeholder="e.g., CCTV, biometric entry, guard") }}
+        </div>
+        <div class="col-12">
+          {{ form.policy_notes.label(class="form-label") }}
+          {{ form.policy_notes(class="form-control", placeholder="Specify permitted resident categories, visitor rules, or floor separation policy") }}
+        </div>
+        <div class="col-12">
+          {{ form.description.label(class="form-label") }}
+          {{ form.description(class="form-control", rows=3, placeholder="Describe neighborhood access, room highlights, cleanliness...") }}
+          {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          {{ form.rules.label(class="form-label") }}
+          {{ form.rules(class="form-control", rows=3, placeholder="Quiet hours, ID proof, notice period...") }}
+        </div>
+        <div class="col-12">
+          <fieldset>
+            <legend class="form-label">Available Facilities</legend>
+            <div class="row g-2">
+              {% for fac in facilities %}
+                <div class="col-6 col-md-4 col-lg-3">
+                  <label class="form-check-label d-flex align-items-center gap-2 p-2 bg-light rounded-3 small">
+                    <input type="checkbox" name="facility_ids" value="{{ fac.id }}" class="form-check-input mt-0">
+                    <i class="bi {{ fac.icon_class }} text-teal"></i>{{ fac.name }}
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+      </div>
+
+      <h2 class="h5 mb-3 pb-2 border-bottom">4. Upload Property Photos</h2>
+      <div class="mb-4">
+        {{ form.photos.label(class="form-label") }}
+        {{ form.photos(class="form-control", multiple=True, accept="image/png,image/jpeg,image/webp") }}
+        <div class="form-text">Upload multiple photos (building, bedrooms, bathroom, dining). Max 8 MB total per submission; PNG/JPG/WEBP only.</div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <a href="{{ url_for('owner.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+        {{ form.submit(class="btn btn-tns-primary px-4") }}
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

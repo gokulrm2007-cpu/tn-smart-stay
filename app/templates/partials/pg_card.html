@@ -1,0 +1,62 @@
+{% macro render_pg_card(pg) %}
+  {% set cat_class = 'badge-cat-mens' if pg.category == "Men's" else ('badge-cat-womens' if pg.category == "Women's" else 'badge-cat-coliving') %}
+  <article class="pg-card h-100 d-flex flex-column">
+    <div class="pg-card-media">
+      <img src="{{ pg.primary_image_url }}" alt="{{ pg.name }}" loading="lazy"
+           onerror="this.src='{{ url_for('static', filename='images/pg-fallback.svg') }}'">
+      <div class="pg-badge-stack">
+        <span class="badge rounded-pill {{ cat_class }} shadow-sm">{{ pg.category }}</span>
+        <div class="d-flex flex-wrap justify-content-end gap-1">
+          {% if pg.is_verified %}
+            <span class="badge rounded-pill badge-verified shadow-sm"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+          {% else %}
+            <span class="badge rounded-pill badge-demo shadow-sm">Pending Review</span>
+          {% endif %}
+          {% if pg.is_sample %}
+            <span class="badge rounded-pill badge-demo shadow-sm" title="Demonstration sample listing">Sample</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 d-flex flex-column flex-grow-1">
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+        <h3 class="h6 mb-0 lh-sm">
+          <a href="{{ url_for('pg.pg_detail', slug=pg.slug) }}" class="card-link text-navy">{{ pg.name }}</a>
+        </h3>
+        {% if pg.average_rating > 0 %}
+          <span class="badge bg-light text-dark border flex-shrink-0"><i class="bi bi-star-fill text-warning me-1"></i>{{ pg.average_rating }}</span>
+        {% endif %}
+      </div>
+
+      <p class="text-muted small mb-2">
+        <i class="bi bi-geo-alt-fill text-teal me-1"></i>{{ pg.area.name }}, {{ pg.district.name }}
+      </p>
+
+      <div class="d-flex flex-wrap gap-1 mb-3">
+        {% if pg.food_available %}
+          <span class="amenity-chip"><i class="bi bi-cup-hot text-teal"></i> Food</span>
+        {% endif %}
+        {% if pg.ac_available %}
+          <span class="amenity-chip"><i class="bi bi-snow text-teal"></i> AC</span>
+        {% else %}
+          <span class="amenity-chip">Non-AC</span>
+        {% endif %}
+        <span class="amenity-chip"><i class="bi bi-wifi text-teal"></i> Wi-Fi</span>
+        <span class="amenity-chip">{{ pg.furnished_status }}</span>
+      </div>
+
+      <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
+        <div>
+          <div class="fw-bold text-navy fs-6">{{ pg.min_rent | inr }}<span class="text-muted fw-normal small">/mo</span></div>
+          {% if pg.total_available_beds > 0 %}
+            <span class="text-success fw-semibold small"><i class="bi bi-door-open me-1"></i>{{ pg.total_available_beds }} beds available</span>
+          {% else %}
+            <span class="text-danger fw-semibold small"><i class="bi bi-x-circle me-1"></i>Full capacity</span>
+          {% endif %}
+        </div>
+        <a href="{{ url_for('pg.pg_detail', slug=pg.slug) }}" class="btn btn-sm btn-tns-outline">View Details</a>
+      </div>
+    </div>
+  </article>
+{% endmacro %}

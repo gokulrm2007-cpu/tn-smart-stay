@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>House Price Prediction – TN Smart Stay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<div class="bg-navy text-white-50 py-1 px-3 small d-none d-md-block">
+  <div class="container d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-geo-alt-fill text-emerald me-1"></i><strong>TN Smart Stay</strong> &middot; Static Netlify Preview (38 Districts &middot; 456 Sample PGs)</span>
+    <span><i class="bi bi-info-circle me-1"></i>Full auth, MySQL, uploads &amp; allotments run in Flask backend</span>
+  </div>
+</div>
+<header class="sticky-top tns-navbar">
+  <nav class="navbar navbar-expand-xl py-2" aria-label="Main navigation">
+    <div class="container-fluid px-3 px-xxl-5">
+      <a class="navbar-brand" href="/index.html">
+        <span class="brand-mark"><i class="bi bi-houses-fill"></i></span>
+        <span>TN <span class="text-teal">Smart Stay</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto align-items-xl-center gap-xl-1 mb-2 mb-xl-0">
+          <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/districts.html">Explore Districts</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pgs.html">Find PG</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Men%27s">Men's PG</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Women%27s">Women's PG</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Co-Living">Co-Living PG</a></li>
+          <li class="nav-item"><a class="nav-link" href="/house-prediction.html">House Price Prediction</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about.html">About Us</a></li>
+        </ul>
+        <span class="badge rounded-pill bg-soft-teal text-teal px-3 py-2 border border-info-subtle"><i class="bi bi-cloud-check me-1"></i>Netlify Live Preview</span>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="flex-grow-1">
+
+    <section class="page-hero"><div class="container"><h1 class="display-6 fw-bold">Tamil Nadu House Price Prediction</h1><p class="lead opacity-85 mb-0">Interactive preview estimator aligned with our trained Scikit-learn model metrics (synthetic dataset).</p></div></section>
+    <section class="py-4"><div class="container">
+      <div class="alert alert-warning small"><strong>Preview Mode:</strong> Static Netlify preview runs the calibrated coefficient formula in-browser; the full Flask backend executes the saved <code>.joblib</code> Scikit-learn pipelines directly.</div>
+      <div class="row g-4">
+        <div class="col-lg-6"><div class="glass-card p-4"><h2 class="h5 mb-3">Property Inputs</h2>
+          <form id="hp-form" class="row g-3">
+            <div class="col-md-6"><label class="form-label">District</label><select id="hp-d" class="form-select"></select></div>
+            <div class="col-md-6"><label class="form-label">Property Type</label><select id="hp-t" class="form-select"><option value="1">Apartment</option><option value="1.12">Independent House</option><option value="1.38">Villa</option><option value="1.08">Row House</option></select></div>
+            <div class="col-md-4"><label class="form-label">Area (sq.ft)</label><input id="hp-a" type="number" value="1250" min="300" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label">Bedrooms</label><input id="hp-b" type="number" value="3" min="1" max="8" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label">Age (yrs)</label><input id="hp-age" type="number" value="4" min="0" max="60" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Parking</label><select id="hp-p" class="form-select"><option value="220000">Covered</option><option value="90000">Open</option><option value="0">None</option></select></div>
+            <div class="col-md-6"><label class="form-label">Furnishing</label><select id="hp-f" class="form-select"><option value="450000">Furnished</option><option value="200000" selected>Semi-Furnished</option><option value="0">Unfurnished</option></select></div>
+            <div class="col-12 d-grid"><button type="submit" class="btn btn-tns-primary py-2">Estimate House Price</button></div>
+          </form>
+        </div></div>
+        <div class="col-lg-6">
+          <div class="prediction-result-box mb-4"><div class="small opacity-75">Estimated Property Sale Price</div><div class="prediction-price-value my-2" id="hp-out">₹ —</div><div class="small opacity-85" id="hp-sub">Select inputs and click Estimate</div></div>
+          <div class="glass-card p-3"><h3 class="h6 mb-2">Scikit-learn Trained Metrics</h3><table class="table table-sm small mb-0"><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody>
+            <tr><td>Linear Regression</td><td>₹367,701</td><td>₹571,270</td><td class="fw-bold">0.9244</td></tr><tr><td>Decision Tree Regressor</td><td>₹704,273</td><td>₹975,985</td><td class="fw-bold">0.7794</td></tr><tr><td>Random Forest Regressor</td><td>₹547,276</td><td>₹790,236</td><td class="fw-bold">0.8554</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <div class="row g-4 mt-2">
+        <div class="col-md-7"><div class="glass-card p-3"><img src="/static/images/ml/house_model_comparison.png" class="img-fluid rounded" alt="House model comparison"></div></div>
+        <div class="col-md-5"><div class="glass-card p-3"><img src="/static/images/ml/house_actual_vs_pred.png" class="img-fluid rounded" alt="Actual vs predicted"></div></div>
+      </div>
+    </div></section>
+    
+</main>
+
+<footer class="tns-footer">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+      <div class="col-lg-5">
+        <div class="d-flex align-items-center gap-2 mb-2"><span class="brand-mark"><i class="bi bi-houses-fill"></i></span><h5 class="mb-0 text-white">TN Smart Stay</h5></div>
+        <p class="small opacity-75">Find Your Stay. Explore 38 Districts. Predict Smart Property Prices. Static showcase exported from the full Flask + MySQL 8+ + Scikit-learn repository.</p>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="mb-2">Explore</h6>
+        <ul class="list-unstyled d-grid gap-1 small">
+          <li><a href="/districts.html">All 38 Districts</a></li>
+          <li><a href="/pgs.html">Find PG (456 Sample)</a></li>
+          <li><a href="/house-prediction.html">House Price Prediction</a></li>
+          <li><a href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-4">
+        <h6 class="mb-2">Preview Notice</h6>
+        <p class="small text-warning mb-0">Netlify serves static HTML/CSS/JS/data only. Full MySQL authentication, owner photo uploads, transactional room allotment, and server-side Joblib ML predictions run in the Python Flask app (see <code>render.yaml</code> / <code>README.md</code>).</p>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between pt-3 small opacity-75">
+      <span>&copy; 2026 TN Smart Stay – Tamil Nadu PG &amp; Property Platform</span>
+      <span>Demo Listings &middot; Synthetic ML Estimates</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function fmtInr(n){ return '₹' + Math.round(Number(n||0)).toLocaleString('en-IN'); }
+    function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function pgCard(p){
+      const cc = p.category==="Men's" ? 'badge-cat-mens' : (p.category==="Women's" ? 'badge-cat-womens' : 'badge-cat-coliving');
+      const vb = p.verified ? '<span class="badge rounded-pill badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>' : '<span class="badge rounded-pill badge-demo">Pending</span>';
+      return `<div class="col-md-6 col-xl-4"><article class="pg-card h-100 d-flex flex-column">
+        <div class="pg-card-media"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.src='/static/images/pg-fallback.svg'">
+          <div class="pg-badge-stack"><span class="badge rounded-pill ${cc}">${esc(p.category)}</span><div>${vb} <span class="badge rounded-pill badge-demo">Sample</span></div></div>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <div class="d-flex justify-content-between gap-2 mb-1">
+            <h3 class="h6 mb-0 lh-sm"><a href="/pg.html?slug=${encodeURIComponent(p.slug)}" class="card-link text-navy">${esc(p.name)}</a></h3>
+            ${p.rating ? `<span class="badge bg-light text-dark border small"><i class="bi bi-star-fill text-warning me-1"></i>${p.rating}</span>`:''}
+          </div>
+          <p class="small text-muted mb-2"><i class="bi bi-geo-alt-fill text-teal me-1"></i>${esc(p.area)}, ${esc(p.district)}</p>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            ${p.food ? '<span class="amenity-chip"><i class="bi bi-cup-hot text-teal"></i> Food</span>':''}
+            <span class="amenity-chip">${p.ac ? '<i class="bi bi-snow text-teal"></i> AC':'Non-AC'}</span>
+            <span class="amenity-chip"><i class="bi bi-wifi text-teal"></i> Wi-Fi</span>
+          </div>
+          <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+            <div><div class="fw-bold text-navy">${fmtInr(p.min_rent)}<span class="small text-muted fw-normal">/mo</span></div>
+            <span class="small fw-semibold ${p.available_beds>0?'text-success':'text-danger'}">${p.available_beds>0?p.available_beds+' beds left':'Full'}</span></div>
+            <a href="/pg.html?slug=${encodeURIComponent(p.slug)}" class="btn btn-sm btn-tns-outline">View Details</a>
+          </div>
+        </div></article></div>`;
+    }
+    
+    let tiers = {};
+    fetch('/data/districts.json').then(r=>r.json()).then(ds => {
+      const sel = document.getElementById('hp-d');
+      ds.forEach(d => { sel.add(new Option(d.name, d.tier)); tiers[d.name]=d.tier; });
+      sel.selectedIndex = ds.findIndex(x=>x.name==='Chennai');
+      const calc = () => {
+        const tier = Number(sel.value||1), area = Number(document.getElementById('hp-a').value||1200);
+        const bhks = Number(document.getElementById('hp-b').value||3), age = Number(document.getElementById('hp-age').value||4);
+        const mult = Number(document.getElementById('hp-t').value||1), park = Number(document.getElementById('hp-p').value||0), furn = Number(document.getElementById('hp-f').value||0);
+        const price = Math.max(850000, area * 3100 * tier * mult * Math.max(0.68, 1 - age*0.011) + bhks*300000 + park + furn);
+        document.getElementById('hp-out').textContent = fmtInr(price);
+        document.getElementById('hp-sub').textContent = 'Approx. ' + fmtInr(price/Math.max(1,area)) + ' / sq.ft. (Synthetic estimate)';
+      };
+      document.getElementById('hp-form').addEventListener('submit', e => { e.preventDefault(); calc(); });
+      calc();
+    });
+    </script>
+</body>
+</html>

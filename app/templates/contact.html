@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Contact Us – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="display-6 fw-bold mb-2">Contact &amp; Support</h1>
+    <p class="lead opacity-85 mb-0">Questions about listing a PG, verifying your property, or using TN Smart Stay? Send us an enquiry saved directly to our database.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+          <h2 class="h5 mb-3">Platform Support (Demo)</h2>
+          <div class="d-grid gap-3 small">
+            <div class="d-flex gap-3">
+              <span class="stat-icon bg-soft-teal text-teal"><i class="bi bi-geo-alt"></i></span>
+              <div><strong class="text-navy d-block">Address</strong><span class="text-muted">Demo Project Hub, Chennai, Tamil Nadu, India</span></div>
+            </div>
+            <div class="d-flex gap-3">
+              <span class="stat-icon bg-soft-green text-emerald"><i class="bi bi-envelope"></i></span>
+              <div><strong class="text-navy d-block">Email</strong><span class="text-muted">support@tnsmartstay.example</span></div>
+            </div>
+            <div class="d-flex gap-3">
+              <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-telephone"></i></span>
+              <div><strong class="text-navy d-block">Phone (Demo Placeholder)</strong><span class="text-muted">+91 44 0000 0000</span></div>
+            </div>
+          </div>
+          <hr class="my-4">
+          <p class="small text-muted mb-0"><i class="bi bi-info-circle me-1"></i>Submitted enquiries appear in the Admin Dashboard under the <strong>Enquiries</strong> tab for review.</p>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="glass-card p-4 p-lg-5">
+          <h2 class="h5 mb-3">Send a Message</h2>
+          <form method="POST" action="{{ url_for('main.contact') }}">
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.name.label(class="form-label") }}
+                {{ form.name(class="form-control", placeholder="Your full name") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control", placeholder="you@example.com") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.phone.label(class="form-label") }}
+                {{ form.phone(class="form-control", placeholder="Optional mobile number") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.subject.label(class="form-label") }}
+                {{ form.subject(class="form-control", placeholder="How can we help?") }}
+              </div>
+              <div class="col-12">
+                {{ form.message.label(class="form-label") }}
+                {{ form.message(class="form-control", rows=4, placeholder="Write your message here...") }}
+              </div>
+              <div class="col-12">
+                {{ form.submit(class="btn btn-tns-primary px-4") }}
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

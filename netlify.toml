@@ -1,0 +1,13 @@
+# Netlify deploys the generated STATIC PREVIEW site (HTML/CSS/JS/Images/JSON)
+# located in netlify_site/. Note: Netlify cannot natively run Python Flask,
+# MySQL 8+, file uploads, or Joblib ML servers. For full-stack hosting, use
+# Render/Railway with render.yaml / Procfile in this same repository.
+
+[build]
+  publish = "netlify_site"
+  command = "echo 'Publishing static TN Smart Stay preview from netlify_site/'"
+
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404

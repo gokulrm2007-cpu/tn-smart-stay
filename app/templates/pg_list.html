@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% from "partials/pg_card.html" import render_pg_card %}
+{% block title %}{{ page_title }} – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-2">
+          {% if forced_category %}{{ forced_category }} PG Category{% else %}Statewide PG Search{% endif %}
+        </span>
+        <h1 class="display-6 fw-bold mb-2">{{ page_title }}</h1>
+        <p class="lead opacity-85 mb-0" style="max-width: 720px;">{{ page_subtitle }}</p>
+      </div>
+      <a href="{{ url_for('districts.list_districts') }}" class="btn btn-outline-light rounded-pill px-4">
+        <i class="bi bi-grid me-1"></i>Browse 38 Districts
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container-fluid px-3 px-xl-5">
+    <div class="row g-4">
+      <!-- Filter Sidebar -->
+      <div class="col-lg-3">
+        <div class="glass-card p-3 p-md-4 sticky-lg-top" style="top: 86px; z-index: 10;">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h2 class="h6 mb-0"><i class="bi bi-sliders me-1 text-teal"></i>Smart Filters</h2>
+            <a href="{{ request.path }}" class="small text-danger fw-medium">Clear All</a>
+          </div>
+
+          <search>
+            <form id="pg-filter-form" method="GET" action="{{ request.path }}"
+                  data-live="true" data-forced-category="{{ forced_category or '' }}">
+              <div class="mb-3">
+                <label for="f-q" class="form-label">PG Name / Locality</label>
+                <input type="search" id="f-q" name="q" value="{{ filters.get('q', '') }}" class="form-control" placeholder="Search name or area...">
+              </div>
+
+              <div class="mb-3">
+                <label for="f-district" class="form-label">District</label>
+                <select id="f-district" name="district_id" class="form-select" data-district-target="f-area">
+                  <option value="">All 38 Districts</option>
+                  {% for d in districts %}
+                    <option value="{{ d.id }}" {% if filters.get('district_id', type=int) == d.id %}selected{% endif %}>{{ d.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="f-area" class="form-label">Area / Locality</label>
+                <select id="f-area" name="area_id" class="form-select">
+                  <option value="">All Areas</option>
+                  {% for a in areas %}
+                    <option value="{{ a.id }}" {% if filters.get('area_id', type=int) == a.id %}selected{% endif %}>{{ a.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              {% if not forced_category %}
+                <div class="mb-3">
+                  <label for="f-category" class="form-label">PG Category</label>
+                  <select id="f-category" name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option value="Men's" {% if filters.get('category') == "Men's" %}selected{% endif %}>Men's PG</option>
+                    <option value="Women's" {% if filters.get('category') == "Women's" %}selected{% endif %}>Women's PG</option>
+                    <option value="Co-Living" {% if filters.get('category') == "Co-Living" %}selected{% endif %}>Co-Living PG</option>
+                  </select>
+                </div>
+              {% endif %}
+
+              <div class="mb-3">
+                <label for="f-room" class="form-label">Room Type</label>
+                <select id="f-room" name="room_type" class="form-select">
+                  <option value="">Any Room Type</option>
+                  {% for rt in ["Single", "Double", "Triple", "Four Sharing"] %}
+                    <option value="{{ rt }}" {% if filters.get('room_type') == rt %}selected{% endif %}>{{ rt }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label for="f-min" class="form-label">Min Rent (₹)</label>
+                  <input type="number" id="f-min" name="min_rent" min="0" step="500" value="{{ filters.get('min_rent', '') }}" class="form-control" placeholder="3000">
+                </div>
+                <div class="col-6">
+                  <label for="f-max" class="form-label">Max Rent (₹)</label>
+                  <input type="number" id="f-max" name="max_rent" min="0" step="500" value="{{ filters.get('max_rent', '') }}" class="form-control" placeholder="25000">
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="f-sort" class="form-label">Sort By</label>
+                <select id="f-sort" name="sort" class="form-select">
+                  <option value="newest" {% if filters.get('sort') == 'newest' %}selected{% endif %}>Featured / Newest</option>
+                  <option value="rent_asc" {% if filters.get('sort') == 'rent_asc' %}selected{% endif %}>Rent: Low to High</option>
+                  <option value="rent_desc" {% if filters.get('sort') == 'rent_desc' %}selected{% endif %}>Rent: High to Low</option>
+                  <option value="updated" {% if filters.get('sort') == 'updated' %}selected{% endif %}>Recently Updated</option>
+                </select>
+              </div>
+
+              <fieldset class="mb-3">
+                <legend class="form-label mb-2">Preferences</legend>
+                <div class="d-grid gap-1 small">
+                  <label class="form-check-label"><input type="checkbox" name="food" value="1" class="form-check-input me-2" {% if filters.get('food') == '1' %}checked{% endif %}>Food / Mess Available</label>
+                  <label class="form-check-label"><input type="checkbox" name="ac" value="1" class="form-check-input me-2" {% if filters.get('ac') == '1' %}checked{% endif %}>AC Rooms Available</label>
+                  <label class="form-check-label"><input type="checkbox" name="available" value="1" class="form-check-input me-2" {% if filters.get('available') == '1' %}checked{% endif %}>Available Beds Only</label>
+                  <label class="form-check-label"><input type="checkbox" name="verified" value="1" class="form-check-input me-2" {% if filters.get('verified') == '1' %}checked{% endif %}>Verified Listings Only</label>
+                </div>
+              </fieldset>
+
+              <details class="mb-3">
+                <summary class="small fw-semibold text-navy cursor-pointer mb-2">More Facilities</summary>
+                <div class="d-grid gap-1 small" style="max-height: 180px; overflow-y: auto;">
+                  {% for fac in facilities %}
+                    <label class="form-check-label">
+                      <input type="checkbox" name="facility_id" value="{{ fac.id }}" class="form-check-input me-2" {% if fac.id in selected_facility_ids %}checked{% endif %}>
+                      {{ fac.name }}
+                    </label>
+                  {% endfor %}
+                </div>
+              </details>
+
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-tns-primary"><i class="bi bi-funnel-fill me-1"></i>Apply Filters</button>
+                <a href="{{ request.path }}" class="btn btn-sm btn-outline-secondary">Reset Filters</a>
+              </div>
+            </form>
+          </search>
+        </div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h5 mb-0" id="pg-results-count">{{ pagination.total }} PG listing{{ '' if pagination.total == 1 else 's' }} found</h2>
+          <span class="small text-muted"><i class="bi bi-shield-check text-teal me-1"></i>Availability updated by PG owners</span>
+        </div>
+
+        {% if forced_category == 'Co-Living' %}
+          <div class="alert alert-info border-0 shadow-sm small mb-3">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            <strong>Co-Living Policy Notice:</strong> Each property defines its own permitted resident policy, floor separation, and visitor timings. Please review individual PG details before requesting allotment.
+          </div>
+        {% endif %}
+
+        <div class="row g-4" id="pg-results-grid">
+          {% if pgs %}
+            {% for pg in pgs %}
+              <div class="col-md-6 col-xl-4">{{ render_pg_card(pg) }}</div>
+            {% endfor %}
+          {% else %}
+            <div class="col-12">
+              <div class="glass-card p-5 text-center">
+                <i class="bi bi-building-slash display-4 text-muted"></i>
+                <h3 class="h5 mt-3">No PGs found matching your filters</h3>
+                <p class="text-muted">Try adjusting the rent range, room type, or district selection.</p>
+                <a href="{{ request.path }}" class="btn btn-tns-outline">Clear All Filters</a>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div id="pg-pagination-wrap" class="mt-4">
+          {% if pagination.pages > 1 %}
+            <nav aria-label="PG listings pagination">
+              <ul class="pagination justify-content-center mb-0">
+                {% if pagination.has_prev %}
+                  {% set prev_args = request.args.to_dict(flat=False) %}
+                  {% set _ = prev_args.update({'page': [pagination.prev_num]}) %}
+                  <li class="page-item"><a class="page-link" href="{{ url_for(request.endpoint, page=pagination.prev_num, **request.args.to_dict()) if 'page' not in request.args else request.path ~ '?page=' ~ pagination.prev_num }}">Previous</a></li>
+                {% endif %}
+                {% for p in range(1, pagination.pages + 1) %}
+                  {% if p == 1 or p == pagination.pages or (p >= pagination.page - 2 and p <= pagination.page + 2) %}
+                    {% set qargs = request.args.to_dict() %}
+                    {% set _ = qargs.update({'page': p}) %}
+                    <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                      <a class="page-link" href="{{ request.path }}?{% for k, v in qargs.items() %}{{ k }}={{ v }}&{% endfor %}">{{ p }}</a>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+                {% if pagination.has_next %}
+                  {% set nargs = request.args.to_dict() %}
+                  {% set _ = nargs.update({'page': pagination.next_num}) %}
+                  <li class="page-item"><a class="page-link" href="{{ request.path }}?{% for k, v in nargs.items() %}{{ k }}={{ v }}&{% endfor %}">Next</a></li>
+                {% endif %}
+              </ul>
+            </nav>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

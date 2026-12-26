@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Accommodation image placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d2b52"/>
+      <stop offset="55%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg)"/>
+  <g fill="#ffffff" fill-opacity="0.14">
+    <rect x="220" y="160" width="360" height="230" rx="18"/>
+    <path d="M180 185 L400 85 L620 185 Z"/>
+  </g>
+  <g fill="#ffffff" fill-opacity="0.88" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <rect x="360" y="290" width="80" height="100" rx="8" fill="#0d2b52" fill-opacity="0.55"/>
+    <rect x="265" y="220" width="60" height="52" rx="6" fill="#ffffff" fill-opacity="0.7"/>
+    <rect x="475" y="220" width="60" height="52" rx="6" fill="#ffffff" fill-opacity="0.7"/>
+    <text x="400" y="445" font-size="28" font-weight="700" letter-spacing="1">TN Smart Stay</text>
+    <text x="400" y="476" font-size="16" fill-opacity="0.82">Image preview unavailable</text>
+  </g>
+</svg>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PG Details – TN Smart Stay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<div class="bg-navy text-white-50 py-1 px-3 small d-none d-md-block">
+  <div class="container d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-geo-alt-fill text-emerald me-1"></i><strong>TN Smart Stay</strong> &middot; Static Netlify Preview (38 Districts &middot; 456 Sample PGs)</span>
+    <span><i class="bi bi-info-circle me-1"></i>Full auth, MySQL, uploads &amp; allotments run in Flask backend</span>
+  </div>
+</div>
+<header class="sticky-top tns-navbar">
+  <nav class="navbar navbar-expand-xl py-2" aria-label="Main navigation">
+    <div class="container-fluid px-3 px-xxl-5">
+      <a class="navbar-brand" href="/index.html">
+        <span class="brand-mark"><i class="bi bi-houses-fill"></i></span>
+        <span>TN <span class="text-teal">Smart Stay</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto align-items-xl-center gap-xl-1 mb-2 mb-xl-0">
+          <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/districts.html">Explore Districts</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pgs.html">Find PG</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Men%27s">Men's PG</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Women%27s">Women's PG</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Co-Living">Co-Living PG</a></li>
+          <li class="nav-item"><a class="nav-link" href="/house-prediction.html">House Price Prediction</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about.html">About Us</a></li>
+        </ul>
+        <span class="badge rounded-pill bg-soft-teal text-teal px-3 py-2 border border-info-subtle"><i class="bi bi-cloud-check me-1"></i>Netlify Live Preview</span>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="flex-grow-1">
+<section class="py-4"><div class="container" id="pg-detail-root"><div class="glass-card p-5 text-center">Loading PG details...</div></div></section>
+</main>
+
+<footer class="tns-footer">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+      <div class="col-lg-5">
+        <div class="d-flex align-items-center gap-2 mb-2"><span class="brand-mark"><i class="bi bi-houses-fill"></i></span><h5 class="mb-0 text-white">TN Smart Stay</h5></div>
+        <p class="small opacity-75">Find Your Stay. Explore 38 Districts. Predict Smart Property Prices. Static showcase exported from the full Flask + MySQL 8+ + Scikit-learn repository.</p>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="mb-2">Explore</h6>
+        <ul class="list-unstyled d-grid gap-1 small">
+          <li><a href="/districts.html">All 38 Districts</a></li>
+          <li><a href="/pgs.html">Find PG (456 Sample)</a></li>
+          <li><a href="/house-prediction.html">House Price Prediction</a></li>
+          <li><a href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-4">
+        <h6 class="mb-2">Preview Notice</h6>
+        <p class="small text-warning mb-0">Netlify serves static HTML/CSS/JS/data only. Full MySQL authentication, owner photo uploads, transactional room allotment, and server-side Joblib ML predictions run in the Python Flask app (see <code>render.yaml</code> / <code>README.md</code>).</p>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between pt-3 small opacity-75">
+      <span>&copy; 2026 TN Smart Stay – Tamil Nadu PG &amp; Property Platform</span>
+      <span>Demo Listings &middot; Synthetic ML Estimates</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script>
+    function fmtInr(n){ return '₹' + Math.round(Number(n||0)).toLocaleString('en-IN'); }
+    function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function pgCard(p){
+      const cc = p.category==="Men's" ? 'badge-cat-mens' : (p.category==="Women's" ? 'badge-cat-womens' : 'badge-cat-coliving');
+      const vb = p.verified ? '<span class="badge rounded-pill badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>' : '<span class="badge rounded-pill badge-demo">Pending</span>';
+      return `<div class="col-md-6 col-xl-4"><article class="pg-card h-100 d-flex flex-column">
+        <div class="pg-card-media"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.src='/static/images/pg-fallback.svg'">
+          <div class="pg-badge-stack"><span class="badge rounded-pill ${cc}">${esc(p.category)}</span><div>${vb} <span class="badge rounded-pill badge-demo">Sample</span></div></div>
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <div class="d-flex justify-content-between gap-2 mb-1">
+            <h3 class="h6 mb-0 lh-sm"><a href="/pg.html?slug=${encodeURIComponent(p.slug)}" class="card-link text-navy">${esc(p.name)}</a></h3>
+            ${p.rating ? `<span class="badge bg-light text-dark border small"><i class="bi bi-star-fill text-warning me-1"></i>${p.rating}</span>`:''}
+          </div>
+          <p class="small text-muted mb-2"><i class="bi bi-geo-alt-fill text-teal me-1"></i>${esc(p.area)}, ${esc(p.district)}</p>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            ${p.food ? '<span class="amenity-chip"><i class="bi bi-cup-hot text-teal"></i> Food</span>':''}
+            <span class="amenity-chip">${p.ac ? '<i class="bi bi-snow text-teal"></i> AC':'Non-AC'}</span>
+            <span class="amenity-chip"><i class="bi bi-wifi text-teal"></i> Wi-Fi</span>
+          </div>
+          <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+            <div><div class="fw-bold text-navy">${fmtInr(p.min_rent)}<span class="small text-muted fw-normal">/mo</span></div>
+            <span class="small fw-semibold ${p.available_beds>0?'text-success':'text-danger'}">${p.available_beds>0?p.available_beds+' beds left':'Full'}</span></div>
+            <a href="/pg.html?slug=${encodeURIComponent(p.slug)}" class="btn btn-sm btn-tns-outline">View Details</a>
+          </div>
+        </div></article></div>`;
+    }
+    
+    const slug = new URLSearchParams(location.search).get('slug');
+    fetch('/data/pgs.json').then(r=>r.json()).then(pgs => {
+      const p = pgs.find(x=>x.slug===slug) || pgs[0];
+      document.title = p.name + ' – TN Smart Stay';
+      document.getElementById('pg-detail-root').innerHTML = `
+        <nav class="small mb-3"><a href="/index.html">Home</a> &rsaquo; <a href="/district.html?slug=${encodeURIComponent(p.district_slug)}">${esc(p.district)}</a> &rsaquo; <span>${esc(p.name)}</span></nav>
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+          <div><span class="badge rounded-pill badge-demo mb-2">Sample Demo Listing &middot; ${esc(p.category)} PG</span><h1 class="h2 mb-1">${esc(p.name)}</h1><p class="text-muted mb-0"><i class="bi bi-geo-alt-fill text-teal me-1"></i>${esc(p.address)}</p></div>
+          <div class="text-end"><div class="fs-2 fw-bold text-navy">${fmtInr(p.min_rent)}<span class="fs-6 fw-normal text-muted">/mo</span></div><div class="small text-success fw-semibold">${p.available_beds} beds listed available</div></div>
+        </div>
+        <div class="alert alert-info small mb-4"><strong>Availability Notice:</strong> Room availability is based on the latest update (${p.updated}). Please confirm before visiting.</div>
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="glass-card p-3 mb-4"><div class="gallery-main mb-2"><img id="g-main" src="${esc(p.image)}" alt="${esc(p.name)}"></div>
+              <div class="row g-2">${p.images.map((im,i)=>`<div class="col-3 col-sm-2"><button type="button" class="gallery-thumb w-100 ${i===0?'active':''}" onclick="document.getElementById('g-main').src='${esc(im.url)}'"><img src="${esc(im.url)}" alt="${esc(im.caption)}"></button></div>`).join('')}</div>
+            </div>
+            <div class="glass-card p-4 mb-4"><h2 class="h5">Room Types &amp; Availability</h2><div class="table-wrapper"><table class="table table-sm small align-middle"><thead><tr><th>Room</th><th>AC</th><th>Monthly Rent</th><th>Available</th></tr></thead><tbody>${p.rooms.map(r=>`<tr><td class="fw-semibold">${esc(r.type)}</td><td>${r.ac?'AC':'Non-AC'}</td><td class="fw-bold">${fmtInr(r.rent)}/mo</td><td><span class="badge ${r.avail>0?'bg-success-subtle text-success':'bg-danger-subtle text-danger'}">${r.avail} / ${r.total}</span></td></tr>`).join('')}</tbody></table></div></div>
+            <div class="glass-card p-4 mb-4"><h2 class="h5">Facilities</h2><div class="d-flex flex-wrap gap-2">${p.facilities.map(f=>`<span class="amenity-chip">${esc(f)}</span>`).join('')}</div></div>
+            <div class="glass-card p-4 mb-4"><h2 class="h5">Location Map</h2><div id="pg-map"></div></div>
+          </div>
+          <div class="col-lg-4"><div class="glass-card p-4 sticky-lg-top" style="top:86px;">
+            <h2 class="h5 mb-2">Request Room Allotment</h2>
+            <p class="small text-muted">Transactional room allotment, login, owner verification, and image uploads run in the full Flask + MySQL backend.</p>
+            <div class="bg-soft-teal rounded-3 p-3 small mb-3"><strong>Policy:</strong> ${esc(p.policy || p.category + ' PG accommodation')}</div>
+            <a href="/pgs.html" class="btn btn-tns-outline w-100">Browse More PGs</a>
+          </div></div>
+        </div>`;
+      if(typeof L !== 'undefined' && p.lat && p.lng){
+        const map = L.map('pg-map').setView([p.lat, p.lng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
+        L.marker([p.lat, p.lng]).addTo(map).bindPopup('<strong>'+esc(p.name)+'</strong>').openPopup();
+      }
+    });
+    </script>
+</body>
+</html>

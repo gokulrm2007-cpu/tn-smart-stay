@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Explore All 38 Tamil Nadu Districts – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-2">38 Districts Directory</span>
+    <h1 class="display-6 fw-bold mb-2">Explore Tamil Nadu by District</h1>
+    <p class="lead opacity-85 mb-0">Every district page dynamically loads its PG accommodations, facilities, and updated bed counts from MySQL.</p>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <search>
+      <form method="GET" action="{{ url_for('districts.list_districts') }}" class="glass-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-5">
+            <label for="district-search" class="form-label mb-1">Search District Name</label>
+            <input type="search" id="district-search" name="q" value="{{ search }}" class="form-control" placeholder="e.g., Chennai, Coimbatore, Madurai...">
+          </div>
+          <div class="col-md-4">
+            <label for="region-filter" class="form-label mb-1">Filter by Region</label>
+            <select id="region-filter" name="region" class="form-select">
+              <option value="">All Regions (38 Districts)</option>
+              {% for r in regions %}
+                <option value="{{ r }}" {% if selected_region == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-tns-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Apply</button>
+            <a href="{{ url_for('districts.list_districts') }}" class="btn btn-outline-secondary">Reset</a>
+          </div>
+        </div>
+      </form>
+    </search>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 mb-0">Showing {{ district_cards | length }} district(s)</h2>
+      <span class="small text-muted"><i class="bi bi-info-circle me-1"></i>Counts include labelled sample demo listings</span>
+    </div>
+
+    {% if district_cards %}
+      <div class="row g-4">
+        {% for item in district_cards %}
+          {% set d = item.district %}
+          <div class="col-sm-6 col-lg-4 col-xl-3">
+            <article class="district-card h-100 d-flex flex-column">
+              <div class="district-card-media">
+                <img src="{{ d.cover_image or url_for('static', filename='images/pg-fallback.svg') }}"
+                     alt="{{ d.name }} district cover" loading="lazy"
+                     onerror="this.src='{{ url_for('static', filename='images/pg-fallback.svg') }}'">
+              </div>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <h3 class="h6 mb-0">
+                    <a href="{{ url_for('districts.district_detail', slug=d.slug) }}" class="card-link text-navy">{{ d.name }}</a>
+                  </h3>
+                  <span class="badge bg-soft-teal text-teal small">{{ d.region.split(' ')[0] }}</span>
+                </div>
+                <p class="small text-muted mb-3 flex-grow-1">{{ d.tagline }}</p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                  <div>
+                    <strong class="text-navy">{{ item.pg_count }}</strong> PGs &middot;
+                    <strong class="text-success">{{ item.available_beds }}</strong> beds
+                  </div>
+                  <a href="{{ url_for('districts.district_detail', slug=d.slug) }}" class="btn btn-sm btn-tns-outline py-1 px-2">Explore</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="glass-card p-5 text-center">
+        <i class="bi bi-geo display-4 text-muted"></i>
+        <h3 class="h5 mt-3">No districts matched your search</h3>
+        <a href="{{ url_for('districts.list_districts') }}" class="btn btn-tns-outline mt-2">Show All 38 Districts</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

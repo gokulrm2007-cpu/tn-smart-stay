@@ -1,0 +1,30 @@
+{
+  "dataset_note": "Synthetic Tamil Nadu PG rent demonstration dataset (not real market data).",
+  "total_samples": 4180,
+  "train_samples": 3344,
+  "test_samples": 836,
+  "best_model": "linear_regression",
+  "models": {
+    "linear_regression": {
+      "label": "Linear Regression",
+      "mae": 548.74,
+      "mse": 552800.48,
+      "rmse": 743.51,
+      "r2": 0.9497
+    },
+    "decision_tree": {
+      "label": "Decision Tree Regressor",
+      "mae": 875.92,
+      "mse": 1349088.84,
+      "rmse": 1161.5,
+      "r2": 0.8772
+    },
+    "random_forest": {
+      "label": "Random Forest Regressor",
+      "mae": 761.33,
+      "mse": 992272.24,
+      "rmse": 996.13,
+      "r2": 0.9097
+    }
+  }
+}

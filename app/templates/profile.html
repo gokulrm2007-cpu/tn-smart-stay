@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}My Profile &amp; Requests – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-2 text-capitalize">{{ current_user.role_name }} Account</span>
+        <h1 class="h2 fw-bold mb-1">Hello, {{ current_user.full_name }}</h1>
+        <p class="small opacity-85 mb-0">{{ current_user.email }} {% if current_user.phone %}&middot; {{ current_user.phone }}{% endif %}</p>
+      </div>
+      <div class="d-flex gap-2">
+        {% if current_user.is_owner or current_user.is_admin %}
+          <a href="{{ url_for('owner.dashboard') }}" class="btn btn-light btn-sm rounded-pill px-3"><i class="bi bi-building-gear me-1"></i>Owner Dashboard</a>
+        {% endif %}
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin.dashboard') }}" class="btn btn-tns-primary btn-sm rounded-pill px-3"><i class="bi bi-shield-lock me-1"></i>Admin Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Allotment Requests -->
+      <div class="col-lg-8">
+        <div class="glass-card p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0"><i class="bi bi-door-open text-teal me-1"></i>My Room Allotment Requests</h2>
+            <a href="{{ url_for('pg.find_pg') }}" class="btn btn-sm btn-tns-outline">Browse PGs</a>
+          </div>
+
+          {% if requests %}
+            <div tabindex="0" role="region" aria-label="My allotment requests" class="table-wrapper">
+              <table class="table table-hover align-middle small">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>PG &amp; Room</th>
+                    <th>Move-in</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in requests %}
+                    <tr>
+                      <td class="fw-semibold text-navy">{{ r.request_code }}</td>
+                      <td>
+                        <a href="{{ url_for('pg.pg_detail', slug=r.pg.slug) }}" class="fw-semibold text-navy">{{ r.pg.name }}</a>
+                        <div class="text-muted">{{ r.room.room_type }} &middot; {{ r.room.monthly_rent | inr }}/mo</div>
+                      </td>
+                      <td>{{ r.move_in_date.strftime('%d %b %Y') }}<div class="text-muted">{{ r.duration_months }} mo</div></td>
+                      <td>
+                        {% set s_cls = 'bg-success' if r.status == 'Approved' else ('bg-warning text-dark' if r.status == 'Pending' else ('bg-danger' if r.status == 'Rejected' else 'bg-secondary')) %}
+                        <span class="badge rounded-pill {{ s_cls }}">{{ r.status }}</span>
+                        {% if r.decision_note %}<div class="text-muted mt-1" style="max-width: 190px;">{{ r.decision_note }}</div>{% endif %}
+                      </td>
+                      <td>
+                        {% if r.status in ('Pending', 'Approved') %}
+                          <form method="POST" action="{{ url_for('auth.cancel_allotment', req_id=r.id) }}" data-confirm="Cancel this allotment request?">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                          </form>
+                        {% else %}
+                          <span class="text-muted">&mdash;</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted small mb-0">No allotment requests yet. Explore PGs across Tamil Nadu to submit one.</p>
+          {% endif %}
+        </div>
+
+        <!-- Prediction Histories -->
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="glass-card p-4 h-100">
+              <h2 class="h6 mb-3"><i class="bi bi-house-check text-teal me-1"></i>House Price History</h2>
+              {% if house_preds %}
+                <ul class="list-group list-group-flush small">
+                  {% for hp in house_preds %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="fw-semibold text-navy">{{ hp.locality }}, {{ hp.district.name }}</div>
+                        <div class="text-muted">{{ hp.builtup_area }} sq.ft &middot; {{ hp.bedrooms }} BHK</div>
+                      </div>
+                      <span class="fw-bold text-teal">{{ hp.predicted_price | inr }}</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="small text-muted mb-2">No house price predictions saved yet.</p>
+                <a href="{{ url_for('predictions.house_price_prediction') }}" class="small fw-semibold">Try House Price Predictor &rarr;</a>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="glass-card p-4 h-100">
+              <h2 class="h6 mb-3"><i class="bi bi-calculator text-emerald me-1"></i>PG Rent History</h2>
+              {% if rent_preds %}
+                <ul class="list-group list-group-flush small">
+                  {% for rp in rent_preds %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="fw-semibold text-navy">{{ rp.locality }}, {{ rp.district.name }}</div>
+                        <div class="text-muted">{{ rp.pg_category }} &middot; {{ rp.room_type }}</div>
+                      </div>
+                      <span class="fw-bold text-emerald">{{ rp.predicted_rent | inr }}/mo</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="small text-muted mb-2">No PG rent predictions saved yet.</p>
+                <a href="{{ url_for('predictions.pg_rent_prediction') }}" class="small fw-semibold">Try PG Rent Predictor &rarr;</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications Sidebar -->
+      <div class="col-lg-4">
+        <div class="glass-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 mb-0"><i class="bi bi-bell text-teal me-1"></i>Notifications</h2>
+            {% if current_user.unread_notifications_count > 0 %}
+              <form method="POST" action="{{ url_for('auth.mark_notifications_read') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-link btn-sm p-0 text-teal">Mark all read</button>
+              </form>
+            {% endif %}
+          </div>
+
+          {% if notifications %}
+            <div class="d-grid gap-2">
+              {% for n in notifications %}
+                <div class="p-3 rounded-3 border {% if not n.is_read %}bg-soft-teal border-info-subtle{% else %}bg-light{% endif %} small">
+                  <div class="d-flex justify-content-between gap-2 mb-1">
+                    <strong class="text-navy">{{ n.title }}</strong>
+                    <span class="text-muted" style="font-size: 0.72rem;">{{ n.created_at.strftime('%d %b') }}</span>
+                  </div>
+                  <p class="text-muted mb-1">{{ n.message }}</p>
+                  {% if n.link %}<a href="{{ n.link }}" class="fw-semibold">View &rarr;</a>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No notifications yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

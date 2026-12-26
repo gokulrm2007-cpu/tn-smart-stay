@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% from "partials/pg_card.html" import render_pg_card %}
+{% block title %}{{ pg.name }} – TN Smart Stay{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom py-3">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('districts.district_detail', slug=pg.district.slug) }}">{{ pg.district.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ pg.name }}</li>
+      </ol>
+    </nav>
+
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+      <div>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          {% set cat_class = 'badge-cat-mens' if pg.category == "Men's" else ('badge-cat-womens' if pg.category == "Women's" else 'badge-cat-coliving') %}
+          <span class="badge rounded-pill {{ cat_class }} px-3 py-2">{{ pg.category }} PG</span>
+          {% if pg.is_verified %}
+            <span class="badge rounded-pill badge-verified px-3 py-2"><i class="bi bi-patch-check-fill me-1"></i>Admin Verified</span>
+          {% else %}
+            <span class="badge rounded-pill badge-demo px-3 py-2"><i class="bi bi-hourglass-split me-1"></i>{{ pg.verification_status }}</span>
+          {% endif %}
+          {% if pg.is_sample %}
+            <span class="badge rounded-pill badge-demo px-3 py-2">Sample Demo Listing</span>
+          {% endif %}
+        </div>
+        <h1 class="h2 mb-1">{{ pg.name }}</h1>
+        <p class="text-muted mb-0"><i class="bi bi-geo-alt-fill text-teal me-1"></i>{{ pg.full_address }}</p>
+      </div>
+      <div class="text-lg-end">
+        <div class="small text-muted">Starting from</div>
+        <div class="fs-2 fw-bold text-navy lh-1">{{ pg.min_rent | inr }}<span class="fs-6 text-muted fw-normal">/month</span></div>
+        <div class="small mt-1">
+          {% if pg.total_available_beds > 0 %}
+            <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>{{ pg.total_available_beds }} bed(s) currently listed available</span>
+          {% else %}
+            <span class="text-danger fw-semibold"><i class="bi bi-x-circle-fill me-1"></i>Currently full</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <!-- Availability Disclaimer Banner -->
+    <div class="alert alert-info border-0 shadow-sm rounded-3 d-flex align-items-start gap-2 mb-4">
+      <i class="bi bi-info-circle-fill fs-5 text-teal"></i>
+      <div>
+        <strong>Availability Notice:</strong> Room availability is based on the latest update provided by the PG owner. Please confirm before visiting.
+        <span class="d-block small text-muted mt-1">Last availability update: <strong>{{ pg.last_availability_update.strftime('%d %b %Y, %I:%M %p') }} UTC</strong></span>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left Column: Gallery, Details, Rooms, Map, Reviews -->
+      <div class="col-lg-8">
+        <!-- Image Gallery -->
+        <div class="glass-card p-3 mb-4">
+          <div class="gallery-main position-relative mb-2">
+            <img id="gallery-main-img" src="{{ pg.primary_image_url }}" alt="{{ pg.name }}"
+                 onerror="this.src='{{ url_for('static', filename='images/pg-fallback.svg') }}'">
+            <div id="gallery-main-caption" class="position-absolute bottom-0 start-0 end-0 px-3 py-2 text-white small"
+                 style="background: linear-gradient(transparent, rgba(8,28,54,0.82));">
+              {{ pg.images[0].caption if pg.images else pg.name }}
+            </div>
+          </div>
+          {% if pg.images|length > 1 %}
+            <div class="row g-2">
+              {% for img in pg.images %}
+                <div class="col-3 col-sm-2">
+                  <button type="button" class="gallery-thumb w-100 {% if loop.first %}active{% endif %}"
+                          data-src="{{ img.image_url }}" data-caption="{{ img.caption or img.image_type }}"
+                          aria-label="View photo {{ loop.index }}: {{ img.caption }}">
+                    <img src="{{ img.image_url }}" alt="{{ img.caption or pg.name }}"
+                         onerror="this.src='{{ url_for('static', filename='images/pg-fallback.svg') }}'">
+                  </button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Overview & Policy -->
+        <div class="glass-card p-4 mb-4">
+          <h2 class="h5 mb-3">About This Accommodation</h2>
+          <p class="text-muted">{{ pg.description }}</p>
+
+          {% if pg.policy_notes %}
+            <div class="bg-soft-teal rounded-3 p-3 border border-info-subtle mb-3">
+              <strong class="text-navy small d-block mb-1"><i class="bi bi-shield-check text-teal me-1"></i>Accommodation Policy ({{ pg.category }})</strong>
+              <span class="small">{{ pg.policy_notes }}</span>
+            </div>
+          {% endif %}
+
+          <div class="row g-3 small mt-1">
+            <div class="col-sm-4">
+              <div class="p-2 bg-light rounded-3"><span class="text-muted d-block">Security Deposit</span><strong class="text-navy">{{ pg.security_deposit | inr }}</strong></div>
+            </div>
+            <div class="col-sm-4">
+              <div class="p-2 bg-light rounded-3"><span class="text-muted d-block">Furnishing</span><strong class="text-navy">{{ pg.furnished_status }}</strong></div>
+            </div>
+            <div class="col-sm-4">
+              <div class="p-2 bg-light rounded-3"><span class="text-muted d-block">Food / Mess</span><strong class="text-navy">{{ 'Available' if pg.food_available else 'Not Included' }}</strong></div>
+            </div>
+          </div>
+          {% if pg.food_details %}
+            <p class="small text-muted mt-3 mb-0"><i class="bi bi-cup-hot text-teal me-1"></i><strong>Food Details:</strong> {{ pg.food_details }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Room Types & Availability Table -->
+        <div class="glass-card p-4 mb-4">
+          <h2 class="h5 mb-3"><i class="bi bi-door-open text-teal me-1"></i>Room Types &amp; Bed Availability</h2>
+          <div tabindex="0" role="region" aria-label="Room availability table" class="table-wrapper">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Room Type</th>
+                  <th>AC / Bath</th>
+                  <th>Monthly Rent</th>
+                  <th>Capacity</th>
+                  <th>Available Beds</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in pg.rooms %}
+                  <tr>
+                    <td class="fw-semibold text-navy">{{ r.room_type }} <span class="text-muted small">({{ r.sharing_count }} share)</span></td>
+                    <td class="small">
+                      <span class="badge bg-light text-dark border">{{ 'AC' if r.is_ac else 'Non-AC' }}</span>
+                      {% if r.attached_bathroom %}<span class="badge bg-light text-dark border">Attached Bath</span>{% endif %}
+                    </td>
+                    <td class="fw-bold text-navy">{{ r.monthly_rent | inr }}/mo</td>
+                    <td>{{ r.total_beds }} beds</td>
+                    <td>
+                      {% if r.available_beds > 0 %}
+                        <span class="badge bg-success-subtle text-success rounded-pill px-3">{{ r.available_beds }} Available</span>
+                      {% else %}
+                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3">Full</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Facilities Grid -->
+        <div class="glass-card p-4 mb-4">
+          <h2 class="h5 mb-3"><i class="bi bi-stars text-teal me-1"></i>Facilities &amp; Amenities</h2>
+          <div class="row g-2">
+            {% for fac in pg.facilities %}
+              <div class="col-6 col-md-4">
+                <div class="d-flex align-items-center gap-2 p-2 rounded-3 bg-light">
+                  <i class="bi {{ fac.icon_class }} text-teal fs-5"></i>
+                  <span class="small fw-medium">{{ fac.name }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Rules & Security -->
+        <div class="glass-card p-4 mb-4">
+          <div class="row g-4">
+            <div class="col-md-7">
+              <h2 class="h5 mb-2"><i class="bi bi-list-check text-teal me-1"></i>Rules &amp; Regulations</h2>
+              <p class="small text-muted mb-0" style="white-space: pre-line;">{{ pg.rules or 'Contact the PG owner for detailed house rules.' }}</p>
+            </div>
+            <div class="col-md-5">
+              <h2 class="h5 mb-2"><i class="bi bi-shield-lock text-teal me-1"></i>Security Details</h2>
+              <p class="small text-muted mb-0">{{ pg.security_details or 'Standard residential security measures.' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Map (OpenStreetMap + Leaflet) -->
+        <div class="glass-card p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0"><i class="bi bi-map text-teal me-1"></i>Location Map</h2>
+            <span class="small text-muted">{{ pg.area.name }}, {{ pg.district.name }}</span>
+          </div>
+          <div id="pg-map" data-lat="{{ pg.latitude or pg.district.latitude }}" data-lng="{{ pg.longitude or pg.district.longitude }}"
+               data-name="{{ pg.name }}" data-address="{{ pg.area.name }}, {{ pg.district.name }}"></div>
+          <p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>Approximate locality pin displayed via OpenStreetMap / Leaflet.js.</p>
+        </div>
+
+        <!-- Reviews Section -->
+        <div class="glass-card p-4" id="reviews-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0"><i class="bi bi-chat-square-quote text-teal me-1"></i>Resident Reviews ({{ pg.reviews | length }})</h2>
+            {% if pg.average_rating > 0 %}
+              <span class="badge bg-warning text-dark px-3 py-2"><i class="bi bi-star-fill me-1"></i>{{ pg.average_rating }} / 5</span>
+            {% endif %}
+          </div>
+
+          {% for rv in pg.reviews %}
+            <div class="border-bottom pb-3 mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <div>
+                  <strong class="text-navy small">{{ rv.reviewer_name }}</strong>
+                  {% if rv.is_sample %}<span class="badge badge-demo ms-1">Sample Review</span>{% endif %}
+                </div>
+                <span class="text-warning small">{% for _ in range(rv.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}</span>
+              </div>
+              <p class="small text-muted mb-0">{{ rv.comment }}</p>
+            </div>
+          {% else %}
+            <p class="small text-muted">No reviews yet. Be the first to share feedback!</p>
+          {% endfor %}
+
+          {% if current_user.is_authenticated %}
+            <form method="POST" action="{{ url_for('pg.add_review', slug=pg.slug) }}" class="mt-3 pt-2">
+              {{ review_form.hidden_tag() }}
+              <h3 class="h6 mb-2">Write a Review</h3>
+              <div class="mb-2">
+                {{ review_form.rating.label(class="form-label") }}
+                {{ review_form.rating(class="form-select") }}
+              </div>
+              <div class="mb-2">
+                {{ review_form.comment.label(class="form-label") }}
+                {{ review_form.comment(class="form-control", rows=3, placeholder="Share your experience with cleanliness, Wi-Fi, food, or locality...") }}
+              </div>
+              {{ review_form.submit(class="btn btn-sm btn-tns-navy") }}
+            </form>
+          {% else %}
+            <p class="small text-muted mb-0"><a href="{{ url_for('auth.login', next=request.path) }}">Sign in</a> to post a review.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Allotment Request, Owner Card, Enquiry -->
+      <div class="col-lg-4">
+        <div class="sticky-lg-top" style="top: 86px; z-index: 10;">
+          <!-- Request Allotment Box -->
+          <div class="glass-card p-4 mb-4 border-top border-4 border-success" id="allotment-section">
+            <h2 class="h5 mb-1">Request Room Allotment</h2>
+            <p class="small text-muted mb-3">Private PG booking/allotment request. Owner or admin confirms bed availability before approval.</p>
+
+            {% if current_user.is_authenticated %}
+              <form method="POST" action="{{ url_for('pg.request_allotment', slug=pg.slug) }}">
+                {{ allotment_form.hidden_tag() }}
+                <div class="mb-3">
+                  {{ allotment_form.room_id.label(class="form-label") }}
+                  {{ allotment_form.room_id(class="form-select") }}
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-7">
+                    {{ allotment_form.move_in_date.label(class="form-label") }}
+                    {{ allotment_form.move_in_date(class="form-control", type="date") }}
+                  </div>
+                  <div class="col-5">
+                    {{ allotment_form.duration_months.label(class="form-label") }}
+                    {{ allotment_form.duration_months(class="form-control", min=1, max=36) }}
+                  </div>
+                </div>
+                <div class="mb-3">
+                  {{ allotment_form.message.label(class="form-label") }}
+                  {{ allotment_form.message(class="form-control", rows=2, placeholder="Any preferences or arrival timing...") }}
+                </div>
+                <div class="d-grid">
+                  {{ allotment_form.submit(class="btn btn-tns-primary py-2") }}
+                </div>
+              </form>
+            {% else %}
+              <div class="p-3 bg-soft-teal rounded-3 text-center">
+                <p class="small text-muted mb-2">Log in to submit a room allotment request and track approval status.</p>
+                <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-tns-primary btn-sm w-100 mb-2">Sign In to Request</a>
+                <a href="{{ url_for('auth.register') }}" class="small fw-semibold">New here? Create an account</a>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Owner Profile Card -->
+          <div class="glass-card p-4 mb-4">
+            <h2 class="h6 mb-3"><i class="bi bi-person-badge text-teal me-1"></i>PG Owner / Operator</h2>
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <div class="stat-icon bg-soft-teal text-teal"><i class="bi bi-building"></i></div>
+              <div>
+                <div class="fw-bold text-navy">{{ pg.owner.business_name }}</div>
+                <span class="badge {% if pg.owner.verification_status == 'Verified' %}badge-verified{% else %}badge-demo{% endif %} small">
+                  {{ pg.owner.verification_status }}
+                </span>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">
+              <div><i class="bi bi-telephone me-2 text-teal"></i>{{ pg.owner.contact_phone }} {% if pg.is_sample %}<span class="text-warning">(Demo)</span>{% endif %}</div>
+              <div><i class="bi bi-clock-history me-2 text-teal"></i>Updated {{ pg.last_availability_update.strftime('%d %b %Y') }}</div>
+            </div>
+          </div>
+
+          <!-- Quick Enquiry Box -->
+          <div class="glass-card p-4" id="enquiry-section">
+            <h2 class="h6 mb-3"><i class="bi bi-envelope-paper text-teal me-1"></i>Send an Enquiry</h2>
+            <form method="POST" action="{{ url_for('pg.send_pg_enquiry', slug=pg.slug) }}">
+              {{ enquiry_form.hidden_tag() }}
+              <div class="mb-2">{{ enquiry_form.name(class="form-control form-control-sm", placeholder="Your full name") }}</div>
+              <div class="mb-2">{{ enquiry_form.email(class="form-control form-control-sm", placeholder="Email address") }}</div>
+              <div class="mb-2">{{ enquiry_form.phone(class="form-control form-control-sm", placeholder="Phone number (optional)") }}</div>
+              <div class="mb-2">{{ enquiry_form.subject(class="form-control form-control-sm", placeholder="Subject") }}</div>
+              <div class="mb-3">{{ enquiry_form.message(class="form-control form-control-sm", rows=3, placeholder="Ask about meals, visit timing, rules...") }}</div>
+              <button type="submit" class="btn btn-tns-navy btn-sm w-100">Send Enquiry</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Similar PGs in same district -->
+    {% if similar_pgs %}
+      <div class="mt-5">
+        <h2 class="h4 mb-3">More Stays in {{ pg.district.name }}</h2>
+        <div class="row g-4">
+          {% for spg in similar_pgs %}
+            <div class="col-md-4">{{ render_pg_card(spg) }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const mapEl = document.getElementById("pg-map");
+    if (!mapEl || typeof L === "undefined") return;
+    const lat = parseFloat(mapEl.dataset.lat) || 13.0827;
+    const lng = parseFloat(mapEl.dataset.lng) || 80.2707;
+    const map = L.map("pg-map").setView([lat, lng], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18
+    }).addTo(map);
+    L.marker([lat, lng]).addTo(map)
+      .bindPopup(`<strong>${mapEl.dataset.name}</strong><br>${mapEl.dataset.address}`)
+      .openPopup();
+  });
+</script>
+{% endblock %}

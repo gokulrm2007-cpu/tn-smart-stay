@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}PG Monthly Rent Prediction – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-2"><i class="bi bi-calculator me-1"></i>Separate PG Rent ML Model</span>
+    <h1 class="display-6 fw-bold mb-2">PG Monthly Rent Prediction</h1>
+    <p class="lead opacity-85 mb-0">Estimate expected monthly PG bed rent independently from house sale prices using room sharing, AC, food, amenities, and commute distance.</p>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="alert alert-warning border-0 shadow-sm small mb-4">
+      <i class="bi bi-exclamation-triangle-fill me-1"></i>
+      <strong>Transparency Notice:</strong> This separate regression pipeline is trained on a clearly labelled <strong>synthetic</strong> Tamil Nadu PG rent dataset for demonstration and does not represent real market averages.
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="glass-card p-4">
+          <h2 class="h5 mb-3 pb-2 border-bottom"><i class="bi bi-sliders text-teal me-1"></i>PG Room &amp; Facility Inputs</h2>
+          <form method="POST" action="{{ url_for('predictions.pg_rent_prediction') }}">
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.district_id.label(class="form-label") }}
+                {{ form.district_id(class="form-select", **{"data-district-target": "pg-locality-list"}) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.locality.label(class="form-label") }}
+                {{ form.locality(class="form-control", list="pg-locality-list", placeholder="e.g., Sholinganallur, Katpadi") }}
+                <datalist id="pg-locality-list"></datalist>
+              </div>
+              <div class="col-md-4">
+                {{ form.pg_category.label(class="form-label") }}
+                {{ form.pg_category(class="form-select") }}
+              </div>
+              <div class="col-md-4">
+                {{ form.room_type.label(class="form-label") }}
+                {{ form.room_type(class="form-select", id="pg_rent_room_type") }}
+              </div>
+              <div class="col-md-4">
+                {{ form.sharing_count.label(class="form-label") }}
+                {{ form.sharing_count(class="form-select", id="pg_rent_sharing_count") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.furnishing.label(class="form-label") }}
+                {{ form.furnishing(class="form-select") }}
+              </div>
+              <div class="col-md-6">
+                {{ form.distance_km.label(class="form-label") }}
+                {{ form.distance_km(class="form-control", step="0.1", min="0.2", max="40") }}
+              </div>
+
+              <div class="col-12">
+                <fieldset>
+                  <legend class="form-label">Included Amenities</legend>
+                  <div class="row g-2 small">
+                    <div class="col-6 col-sm-4"><label class="form-check-label">{{ form.is_ac(class="form-check-input me-1") }} AC Room</label></div>
+                    <div class="col-6 col-sm-4"><label class="form-check-label">{{ form.food_available(class="form-check-input me-1") }} Food / Mess</label></div>
+                    <div class="col-6 col-sm-4"><label class="form-check-label">{{ form.attached_bathroom(class="form-check-input me-1") }} Attached Bath</label></div>
+                    <div class="col-6 col-sm-4"><label class="form-check-label">{{ form.wifi(class="form-check-input me-1") }} Wi-Fi</label></div>
+                    <div class="col-6 col-sm-4"><label class="form-check-label">{{ form.laundry(class="form-check-input me-1") }} Laundry</label></div>
+                    <div class="col-6 col-sm-4"><label class="form-check-label">{{ form.parking(class="form-check-input me-1") }} Parking</label></div>
+                  </div>
+                </fieldset>
+              </div>
+
+              <div class="col-12">
+                {{ form.model_key.label(class="form-label") }}
+                {{ form.model_key(class="form-select") }}
+              </div>
+              <div class="col-12 d-grid mt-2">
+                {{ form.submit(class="btn btn-tns-primary py-2") }}
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        {% if result %}
+          <div class="prediction-result-box mb-4">
+            <span class="badge rounded-pill bg-success bg-opacity-25 text-white mb-2">{{ result.model_label }}</span>
+            <div class="small opacity-75">Estimated Monthly PG Rent (Per Bed)</div>
+            <div class="prediction-price-value my-2">{{ result.predicted_rent | inr }}<span class="fs-5 text-white-50 fw-normal">/mo</span></div>
+            <div class="small opacity-90 mb-3">{{ result.features.pg_category }} PG &middot; {{ result.features.room_type }} &middot; {{ result.features.locality }}, {{ result.features.district }}</div>
+
+            <div class="d-flex flex-wrap gap-1 border-top border-light border-opacity-25 pt-3 small">
+              <span class="badge bg-white bg-opacity-10">{{ 'AC' if result.features.is_ac else 'Non-AC' }}</span>
+              <span class="badge bg-white bg-opacity-10">{{ 'Food Included' if result.features.food_available else 'No Food' }}</span>
+              <span class="badge bg-white bg-opacity-10">{{ result.features.furnishing }}</span>
+              <span class="badge bg-white bg-opacity-10">{{ result.features.distance_km }} km commute</span>
+              {% if result.features.attached_bathroom %}<span class="badge bg-white bg-opacity-10">Attached Bath</span>{% endif %}
+              {% if result.features.wifi %}<span class="badge bg-white bg-opacity-10">Wi-Fi</span>{% endif %}
+              {% if result.features.laundry %}<span class="badge bg-white bg-opacity-10">Laundry</span>{% endif %}
+            </div>
+            <p class="small text-warning mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Estimate only — actual PG rents vary by owner and season.</p>
+          </div>
+        {% else %}
+          <div class="glass-card p-4 mb-4 text-center">
+            <i class="bi bi-calculator display-4 text-emerald"></i>
+            <h2 class="h5 mt-3">Estimate Monthly PG Rent</h2>
+            <p class="small text-muted mb-0">Select your district, category, room sharing, and amenities to compute an estimated monthly PG rent.</p>
+          </div>
+        {% endif %}
+
+        <div class="glass-card p-4">
+          <h2 class="h6 mb-3"><i class="bi bi-graph-up text-emerald me-1"></i>PG Rent Model Metrics</h2>
+          {% if metrics.available %}
+            <div class="table-wrapper mb-2">
+              <table class="table table-sm align-middle small">
+                <thead><tr><th>Algorithm</th><th>MAE</th><th>RMSE</th><th>R² Score</th></tr></thead>
+                <tbody>
+                  {% for k, m in metrics.models.items() %}
+                    <tr {% if k == metrics.best_model %}class="table-success"{% endif %}>
+                      <td class="fw-semibold">{{ m.label }} {% if k == metrics.best_model %}<span class="badge bg-success ms-1">Best</span>{% endif %}</td>
+                      <td>{{ m.mae | inr }}</td>
+                      <td>{{ m.rmse | inr }}</td>
+                      <td class="fw-bold">{{ "%.4f"|format(m.r2) }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div class="small text-muted">Train: {{ metrics.train_samples }} rows &middot; Test: {{ metrics.test_samples }} rows (80/20 split, synthetic demo data).</div>
+          {% else %}
+            <p class="small text-muted mb-0">Run <code>python ml/train_pg_rent_model.py</code> to train the models.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if metrics.available %}
+      <div class="row g-4 mt-2">
+        <div class="col-md-7">
+          <div class="glass-card p-3">
+            <h3 class="h6 mb-2">PG Rent Model Comparison (R² &amp; RMSE)</h3>
+            <img src="{{ url_for('static', filename='images/ml/pg_rent_model_comparison.png') }}" alt="PG rent model comparison" class="img-fluid rounded">
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="glass-card p-3">
+            <h3 class="h6 mb-2">Actual vs Predicted Rent</h3>
+            <img src="{{ url_for('static', filename='images/ml/pg_rent_actual_vs_pred.png') }}" alt="Actual vs predicted PG rent" class="img-fluid rounded">
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if history %}
+      <div class="glass-card p-4 mt-4">
+        <h2 class="h5 mb-3"><i class="bi bi-clock-history text-emerald me-1"></i>Your Recent PG Rent Predictions</h2>
+        <div class="table-wrapper">
+          <table class="table table-sm align-middle small">
+            <thead><tr><th>Date</th><th>Location</th><th>Room</th><th>Model</th><th>Estimate</th></tr></thead>
+            <tbody>
+              {% for h in history %}
+                <tr>
+                  <td>{{ h.created_at.strftime('%d %b %Y') }}</td>
+                  <td>{{ h.locality }}, {{ h.district.name }}</td>
+                  <td>{{ h.pg_category }} &middot; {{ h.room_type }} ({{ 'AC' if h.is_ac else 'Non-AC' }})</td>
+                  <td>{{ h.model_used }}</td>
+                  <td class="fw-bold text-emerald">{{ h.predicted_rent | inr }}/mo</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

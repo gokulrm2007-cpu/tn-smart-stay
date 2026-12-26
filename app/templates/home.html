@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% from "partials/pg_card.html" import render_pg_card %}
+
+{% block title %}TN Smart Stay – Find Your Stay Across 38 Districts of Tamil Nadu{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero-section">
+  <img src="{{ url_for('static', filename='images/hero-tn-stay.jpg') }}" alt="Modern TN Smart Stay PG accommodation" class="hero-bg-img">
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-10 col-xl-9 animate-fade-up">
+        <span class="hero-badge mb-3">
+          <i class="bi bi-patch-check-fill text-emerald"></i>
+          Tamil Nadu's Smart PG &amp; Property Intelligence Platform
+        </span>
+        <h1 class="mb-3">Find Your Perfect PG Across Tamil Nadu</h1>
+        <p class="lead text-light opacity-90 mb-4" style="max-width: 680px;">
+          Explore verified accommodation options, compare facilities, check room availability, and discover stays across all 38 districts of Tamil Nadu.
+        </p>
+
+        <!-- Hero Search Bar -->
+        <search>
+          <form action="{{ url_for('pg.find_pg') }}" method="GET" class="hero-search-card mb-4">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-3">
+                <label for="hero-district" class="form-label mb-1">District</label>
+                <select id="hero-district" name="district_id" class="form-select" data-district-target="hero-area">
+                  <option value="">All 38 Districts</option>
+                  {% for d in nav_districts %}
+                    <option value="{{ d.id }}">{{ d.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="hero-area" class="form-label mb-1">Area / Locality</label>
+                <select id="hero-area" name="area_id" class="form-select">
+                  <option value="">Any Locality</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label for="hero-category" class="form-label mb-1">PG Category</label>
+                <select id="hero-category" name="category" class="form-select">
+                  <option value="">All Types</option>
+                  <option value="Men's">Men's PG</option>
+                  <option value="Women's">Women's PG</option>
+                  <option value="Co-Living">Co-Living PG</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label for="hero-room" class="form-label mb-1">Room Type</label>
+                <select id="hero-room" name="room_type" class="form-select">
+                  <option value="">Any Room</option>
+                  <option value="Single">Single</option>
+                  <option value="Double">Double</option>
+                  <option value="Triple">Triple</option>
+                  <option value="Four Sharing">Four Sharing</option>
+                </select>
+              </div>
+              <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-tns-primary py-2">
+                  <i class="bi bi-search me-1"></i>Search
+                </button>
+              </div>
+            </div>
+
+            <!-- Secondary quick filters row -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top small">
+              <div class="d-flex flex-wrap gap-3">
+                <label class="form-check-label d-flex align-items-center gap-1">
+                  <input type="checkbox" name="food" value="1" class="form-check-input mt-0"> Food Available
+                </label>
+                <label class="form-check-label d-flex align-items-center gap-1">
+                  <input type="checkbox" name="ac" value="1" class="form-check-input mt-0"> AC Rooms
+                </label>
+                <label class="form-check-label d-flex align-items-center gap-1">
+                  <input type="checkbox" name="available" value="1" class="form-check-input mt-0"> Available Beds Only
+                </label>
+                <label class="form-check-label d-flex align-items-center gap-1">
+                  <input type="checkbox" name="verified" value="1" class="form-check-input mt-0"> Verified Only
+                </label>
+              </div>
+              <a href="{{ url_for('districts.list_districts') }}" class="fw-semibold text-teal">
+                <i class="bi bi-grid-3x3-gap me-1"></i>Explore All 38 Districts &rarr;
+              </a>
+            </div>
+          </form>
+        </search>
+
+        <!-- Stats Strip -->
+        <div class="d-flex flex-wrap gap-2 gap-md-3">
+          <div class="hero-stat-pill">
+            <div class="fs-5 fw-bold">{{ stats.districts }}</div>
+            <div class="small opacity-85">TN Districts</div>
+          </div>
+          <div class="hero-stat-pill">
+            <div class="fs-5 fw-bold">{{ stats.total_pgs }}+</div>
+            <div class="small opacity-85">PG Listings (Demo)</div>
+          </div>
+          <div class="hero-stat-pill">
+            <div class="fs-5 fw-bold">{{ stats.available_beds }}</div>
+            <div class="small opacity-85">Available Beds</div>
+          </div>
+          <div class="hero-stat-pill">
+            <div class="fs-5 fw-bold">2 ML Models</div>
+            <div class="small opacity-85">House &amp; PG Rent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLORE ALL 38 DISTRICTS -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <span class="section-eyebrow">Statewide Coverage</span>
+        <h2 class="section-heading">Explore All 38 Districts</h2>
+        <p class="text-muted mb-0">Select any Tamil Nadu district to view its live MySQL-backed PG listings and available beds.</p>
+      </div>
+      <a href="{{ url_for('districts.list_districts') }}" class="btn btn-tns-outline flex-shrink-0">
+        View District Directory <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-3">
+      {% for item in district_cards[:12] %}
+        {% set d = item.district %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <article class="district-card h-100 d-flex flex-column">
+            <div class="district-card-media">
+              <img src="{{ d.cover_image or url_for('static', filename='images/pg-fallback.svg') }}"
+                   alt="{{ d.name }} district PG stays" loading="lazy"
+                   onerror="this.src='{{ url_for('static', filename='images/pg-fallback.svg') }}'">
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <h3 class="h6 mb-1">
+                <a href="{{ url_for('districts.district_detail', slug=d.slug) }}" class="card-link text-navy">{{ d.name }}</a>
+              </h3>
+              <p class="small text-muted mb-2">{{ item.pg_count }} PGs &middot; <span class="text-success fw-semibold">{{ item.available_beds }} beds</span></p>
+              <div class="mt-auto">
+                <span class="small fw-semibold text-teal">Explore District <i class="bi bi-arrow-right-short"></i></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Compact pills for remaining 26 districts so all 38 are directly accessible from homepage -->
+    <div class="glass-card p-3 p-md-4 mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-semibold text-navy small"><i class="bi bi-map me-1 text-teal"></i>Quick Jump to All 38 Tamil Nadu Districts</span>
+        <span class="small text-muted">Click any district</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for item in district_cards %}
+          <a href="{{ url_for('districts.district_detail', slug=item.district.slug) }}"
+             class="badge rounded-pill text-bg-light border text-navy fw-medium px-3 py-2 text-decoration-none">
+            {{ item.district.name }} <span class="text-teal ms-1">{{ item.pg_count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORY SHOWCASE (MEN'S / WOMEN'S / CO-LIVING) -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center max-w-600 mx-auto mb-4">
+      <span class="section-eyebrow">Accommodation Categories</span>
+      <h2 class="section-heading">Choose Your Preferred Living Style</h2>
+      <p class="text-muted">Every PG clearly specifies its permitted resident category, rules, and room availability.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <a href="{{ url_for('pg.mens_pg') }}" class="text-decoration-none">
+          <div class="category-showcase shadow-sm">
+            <img src="{{ url_for('static', filename='images/pg/ext-mens.jpg') }}" alt="Men's PG">
+            <div class="category-showcase-overlay"></div>
+            <div class="category-showcase-body">
+              <span class="badge rounded-pill badge-cat-mens mb-2">Dedicated Category</span>
+              <h3 class="h4 text-white mb-1">Men's PG</h3>
+              <p class="small text-light opacity-90 mb-0">Single to Four Sharing rooms, mess food &amp; parking &rarr;</p>
+            </div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('pg.womens_pg') }}" class="text-decoration-none">
+          <div class="category-showcase shadow-sm">
+            <img src="{{ url_for('static', filename='images/pg/ext-womens.jpg') }}" alt="Women's PG">
+            <div class="category-showcase-overlay"></div>
+            <div class="category-showcase-body">
+              <span class="badge rounded-pill badge-cat-womens mb-2">Safe &amp; Secure</span>
+              <h3 class="h4 text-white mb-1">Women's PG</h3>
+              <p class="small text-light opacity-90 mb-0">CCTV, gated access, hygienic dining &amp; study desks &rarr;</p>
+            </div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{{ url_for('pg.coliving_pg') }}" class="text-decoration-none">
+          <div class="category-showcase shadow-sm">
+            <img src="{{ url_for('static', filename='images/pg/ext-coliving.jpg') }}" alt="Co-Living PG">
+            <div class="category-showcase-overlay"></div>
+            <div class="category-showcase-body">
+              <span class="badge rounded-pill badge-cat-coliving mb-2">Policy Transparent</span>
+              <h3 class="h4 text-white mb-1">Co-Living PG</h3>
+              <p class="small text-light opacity-90 mb-0">Modern community living with clear house policies &rarr;</p>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POPULAR PG ACCOMMODATIONS -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="section-eyebrow">Featured Stays</span>
+        <h2 class="section-heading">Popular PG Accommodations</h2>
+        <p class="text-muted mb-0">Sample demonstration listings highlighting amenities across major hubs.</p>
+      </div>
+      <a href="{{ url_for('pg.find_pg') }}" class="btn btn-tns-outline btn-sm">Browse All PGs</a>
+    </div>
+    <div class="row g-4">
+      {% for pg in popular_pgs %}
+        <div class="col-md-6 col-lg-4">{{ render_pg_card(pg) }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- RECENTLY ADDED & RECOMMENDED ROOMS -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="section-eyebrow">Fresh Updates</span>
+        <h2 class="section-heading">Recently Added PGs</h2>
+      </div>
+      <a href="{{ url_for('pg.find_pg', sort='newest') }}" class="btn btn-sm btn-tns-outline">View Latest</a>
+    </div>
+    <div class="row g-4 mb-5">
+      {% for pg in recent_pgs[:3] %}
+        <div class="col-md-6 col-lg-4">{{ render_pg_card(pg) }}</div>
+      {% endfor %}
+    </div>
+
+    <!-- Recommended Rooms -->
+    <div class="mt-4">
+      <h3 class="h4 mb-3"><i class="bi bi-stars text-emerald me-2"></i>Recommended Rooms (Value Picks)</h3>
+      <div class="row g-3">
+        {% for room in recommended_rooms %}
+          <div class="col-md-6 col-lg-4">
+            <div class="feature-card p-3 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <span class="badge bg-soft-teal text-teal">{{ room.room_type }} &middot; {{ 'AC' if room.is_ac else 'Non-AC' }}</span>
+                <span class="fw-bold text-navy">{{ room.monthly_rent | inr }}/mo</span>
+              </div>
+              <h4 class="h6 mb-1">{{ room.pg.name }}</h4>
+              <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ room.pg.area.name }}, {{ room.pg.district.name }}</p>
+              <div class="mt-auto d-flex justify-content-between align-items-center small">
+                <span class="text-success fw-semibold">{{ room.available_beds }} bed(s) left</span>
+                <a href="{{ url_for('pg.pg_detail', slug=room.pg.slug) }}" class="fw-semibold">Book / Enquire &rarr;</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORY PREVIEW TABS: MEN'S / WOMEN'S / CO-LIVING -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="section-eyebrow">Browse by Category</span>
+        <h2 class="section-heading mb-0">Men's, Women's &amp; Co-Living Picks</h2>
+      </div>
+      <ul class="nav nav-pills gap-2" id="catTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-mens" type="button" role="tab">Men's PG</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-womens" type="button" role="tab">Women's PG</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-coliving" type="button" role="tab">Co-Living PG</button>
+        </li>
+      </ul>
+    </div>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="tab-mens" role="tabpanel">
+        <div class="row g-3">{% for pg in mens_pgs %}<div class="col-md-6 col-xl-3">{{ render_pg_card(pg) }}</div>{% endfor %}</div>
+      </div>
+      <div class="tab-pane fade" id="tab-womens" role="tabpanel">
+        <div class="row g-3">{% for pg in womens_pgs %}<div class="col-md-6 col-xl-3">{{ render_pg_card(pg) }}</div>{% endfor %}</div>
+      </div>
+      <div class="tab-pane fade" id="tab-coliving" role="tabpanel">
+        <div class="row g-3">{% for pg in coliving_pgs %}<div class="col-md-6 col-xl-3">{{ render_pg_card(pg) }}</div>{% endfor %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MACHINE LEARNING PREDICTORS -->
+<section class="py-5 bg-navy-teal text-white">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="badge rounded-pill bg-success bg-opacity-25 border border-success border-opacity-50 text-white px-3 py-2 mb-2">
+        <i class="bi bi-cpu me-1"></i>Machine Learning Powered
+      </span>
+      <h2 class="text-white">Smart Property &amp; PG Rent Predictions</h2>
+      <p class="text-light opacity-75 mx-auto" style="max-width: 650px;">
+        Two completely separate Scikit-learn regression pipelines (Linear Regression, Decision Tree, Random Forest) trained on clearly labelled synthetic Tamil Nadu datasets.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="bg-white text-dark rounded-4 p-4 h-100 shadow-lg d-flex flex-column">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="stat-icon bg-soft-teal text-teal"><i class="bi bi-house-heart-fill"></i></span>
+            <div>
+              <h3 class="h5 mb-0">House Price Prediction</h3>
+              <span class="small text-muted">Residential sale value estimator</span>
+            </div>
+          </div>
+          <p class="text-muted">Estimate property sale prices across all 38 districts based on locality, built-up area, BHK, bathrooms, property age, parking, and furnishing status.</p>
+          <div class="mt-auto pt-2">
+            <a href="{{ url_for('predictions.house_price_prediction') }}" class="btn btn-tns-navy">
+              Predict House Price <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="bg-white text-dark rounded-4 p-4 h-100 shadow-lg d-flex flex-column">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="stat-icon bg-soft-green text-emerald"><i class="bi bi-calculator-fill"></i></span>
+            <div>
+              <h3 class="h5 mb-0">PG Rent Prediction</h3>
+              <span class="small text-muted">Monthly bed rent estimator</span>
+            </div>
+          </div>
+          <p class="text-muted">Predict monthly PG rent independently using district, PG category, sharing count, AC, food availability, attached bath, Wi-Fi, laundry, and distance to workplace.</p>
+          <div class="mt-auto pt-2">
+            <a href="{{ url_for('predictions.pg_rent_prediction') }}" class="btn btn-tns-primary">
+              Predict PG Rent <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FACILITIES & SERVICES -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-eyebrow">Comfort &amp; Safety</span>
+      <h2 class="section-heading">Facilities &amp; Services</h2>
+    </div>
+    <div class="row g-3">
+      {% for fac in facilities %}
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="facility-tile h-100">
+            <div class="facility-icon-circle"><i class="bi {{ fac.icon_class }}"></i></div>
+            <div class="small fw-semibold text-navy">{{ fac.name }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Simple 4-Step Flow</span>
+      <h2 class="section-heading">How TN Smart Stay Works</h2>
+    </div>
+    <div class="row g-4">
+      {% set steps = [
+        ("1", "Pick Your District", "Browse all 38 districts of Tamil Nadu or apply smart multi-filter search by rent, food, AC, and category."),
+        ("2", "Compare Rooms & Photos", "Inspect photo galleries, rules, facilities, Leaflet map pin, and the owner's latest bed availability timestamp."),
+        ("3", "Request Allotment", "Submit a private PG bed allotment request securely with your preferred move-in date and duration."),
+        ("4", "Owner / Admin Approval", "Track status live. Approving a request uses a database transaction to prevent double allocation of beds.")
+      ] %}
+      {% for num, title, desc in steps %}
+        <div class="col-md-6 col-lg-3">
+          <div class="glass-card p-4 h-100">
+            <div class="step-number mb-3">{{ num }}</div>
+            <h3 class="h6 mb-2">{{ title }}</h3>
+            <p class="small text-muted mb-0">{{ desc }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- SAMPLE TESTIMONIALS -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-eyebrow">Community Voices</span>
+      <h2 class="section-heading">Sample Resident Feedback</h2>
+      <p class="small text-muted mb-0">Clearly labelled sample reviews seeded for demonstration purposes.</p>
+    </div>
+    <div class="row g-4">
+      {% for rv in sample_reviews %}
+        <div class="col-md-4">
+          <div class="glass-card p-4 h-100 d-flex flex-column">
+            <div class="text-warning mb-2">
+              {% for _ in range(rv.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+            </div>
+            <p class="text-muted flex-grow-1">"{{ rv.comment }}"</p>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+              <strong class="text-navy">{{ rv.reviewer_name }}</strong>
+              <span class="badge badge-demo">Sample Review</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

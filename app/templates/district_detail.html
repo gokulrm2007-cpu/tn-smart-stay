@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% from "partials/pg_card.html" import render_pg_card %}
+{% block title %}{{ district.name }} PG Accommodations – TN Smart Stay{% endblock %}
+
+{% block content %}
+<!-- Dynamic District Banner -->
+<section class="district-banner">
+  <img src="{{ district.cover_image or url_for('static', filename='images/pg-fallback.svg') }}"
+       alt="{{ district.name }} banner"
+       onerror="this.src='{{ url_for('static', filename='images/pg-fallback.svg') }}'">
+  <div class="district-banner-overlay"></div>
+  <div class="container district-banner-content">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb mb-0 small">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}" class="text-light opacity-75">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('districts.list_districts') }}" class="text-light opacity-75">38 Districts</a></li>
+        <li class="breadcrumb-item active text-white" aria-current="page">{{ district.name }}</li>
+      </ol>
+    </nav>
+    <div class="row align-items-end g-3">
+      <div class="col-lg-7">
+        <span class="badge rounded-pill bg-success bg-opacity-75 mb-2">{{ district.region }}</span>
+        <h1 class="display-5 fw-bold text-white mb-2">PG Accommodations in {{ district.name }}</h1>
+        <p class="mb-0 opacity-90">{{ district.description }}</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="row g-2 text-center">
+          <div class="col-4">
+            <div class="hero-stat-pill">
+              <div class="fs-4 fw-bold">{{ stats.total_pgs }}</div>
+              <div class="small opacity-85">PG Listings</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="hero-stat-pill">
+              <div class="fs-4 fw-bold">{{ stats.available_beds }}</div>
+              <div class="small opacity-85">Open Beds</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="hero-stat-pill">
+              <div class="fs-5 fw-bold">{{ stats.avg_rent | inr }}</div>
+              <div class="small opacity-85">Avg Min Rent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <!-- Category Summary Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a href="{{ url_for('districts.district_detail', slug=district.slug) }}"
+         class="btn btn-sm rounded-pill {% if not filters.get('category') %}btn-tns-navy{% else %}btn-outline-secondary{% endif %}">
+        All ({{ stats.total_pgs }})
+      </a>
+      <a href="{{ url_for('districts.district_detail', slug=district.slug, category="Men's") }}"
+         class="btn btn-sm rounded-pill {% if filters.get('category') == "Men's" %}btn-tns-navy{% else %}btn-outline-secondary{% endif %}">
+        Men's PG ({{ stats.mens }})
+      </a>
+      <a href="{{ url_for('districts.district_detail', slug=district.slug, category="Women's") }}"
+         class="btn btn-sm rounded-pill {% if filters.get('category') == "Women's" %}btn-tns-primary{% else %}btn-outline-secondary{% endif %}">
+        Women's PG ({{ stats.womens }})
+      </a>
+      <a href="{{ url_for('districts.district_detail', slug=district.slug, category='Co-Living') }}"
+         class="btn btn-sm rounded-pill {% if filters.get('category') == 'Co-Living' %}btn-tns-primary{% else %}btn-outline-secondary{% endif %}">
+        Co-Living PG ({{ stats.coliving }})
+      </a>
+    </div>
+
+    <!-- District-Specific Filter Bar -->
+    <search>
+      <form method="GET" action="{{ url_for('districts.district_detail', slug=district.slug) }}" class="glass-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label for="d-q" class="form-label mb-1">Search PG or Locality</label>
+            <input type="search" id="d-q" name="q" value="{{ filters.get('q', '') }}" class="form-control" placeholder="Search in {{ district.name }}">
+          </div>
+          <div class="col-md-2">
+            <label for="d-area" class="form-label mb-1">Area</label>
+            <select id="d-area" name="area_id" class="form-select">
+              <option value="">All Areas</option>
+              {% for a in areas %}
+                <option value="{{ a.id }}" {% if filters.get('area_id', type=int) == a.id %}selected{% endif %}>{{ a.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label for="d-cat" class="form-label mb-1">PG Type</label>
+            <select id="d-cat" name="category" class="form-select">
+              <option value="">All</option>
+              {% for c in ["Men's", "Women's", "Co-Living"] %}
+                <option value="{{ c }}" {% if filters.get('category') == c %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label for="d-room" class="form-label mb-1">Room Type</label>
+            <select id="d-room" name="room_type" class="form-select">
+              <option value="">Any</option>
+              {% for rt in ["Single", "Double", "Triple", "Four Sharing"] %}
+                <option value="{{ rt }}" {% if filters.get('room_type') == rt %}selected{% endif %}>{{ rt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label for="d-sort" class="form-label mb-1">Sort By</label>
+            <select id="d-sort" name="sort" class="form-select">
+              <option value="newest" {% if filters.get('sort') == 'newest' %}selected{% endif %}>Featured / Newest</option>
+              <option value="rent_asc" {% if filters.get('sort') == 'rent_asc' %}selected{% endif %}>Rent: Low to High</option>
+              <option value="rent_desc" {% if filters.get('sort') == 'rent_desc' %}selected{% endif %}>Rent: High to Low</option>
+            </select>
+          </div>
+          <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-tns-primary">Go</button>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 pt-2 border-top small">
+          <div class="d-flex flex-wrap gap-3">
+            <label><input type="checkbox" name="food" value="1" class="form-check-input me-1" {% if filters.get('food') == '1' %}checked{% endif %}>Food Available</label>
+            <label><input type="checkbox" name="ac" value="1" class="form-check-input me-1" {% if filters.get('ac') == '1' %}checked{% endif %}>AC Only</label>
+            <label><input type="checkbox" name="available" value="1" class="form-check-input me-1" {% if filters.get('available') == '1' %}checked{% endif %}>Available Beds</label>
+            <label><input type="checkbox" name="verified" value="1" class="form-check-input me-1" {% if filters.get('verified') == '1' %}checked{% endif %}>Verified Only</label>
+          </div>
+          <a href="{{ url_for('districts.district_detail', slug=district.slug) }}" class="text-danger fw-medium">Clear Filters</a>
+        </div>
+      </form>
+    </search>
+
+    <div class="alert alert-warning bg-opacity-25 border-warning-subtle small d-flex align-items-center gap-2 mb-4">
+      <i class="bi bi-info-circle-fill"></i>
+      <span>Listings marked <strong>Sample</strong> are demonstration records for {{ district.name }} created for academic preview. Always confirm availability before visiting.</span>
+    </div>
+
+    {% if pgs %}
+      <div class="row g-4">
+        {% for pg in pgs %}
+          <div class="col-md-6 col-lg-4">{{ render_pg_card(pg) }}</div>
+        {% endfor %}
+      </div>
+
+      {% if pagination.pages > 1 %}
+        <nav aria-label="Pagination" class="mt-4">
+          <ul class="pagination justify-content-center">
+            {% for p in range(1, pagination.pages + 1) %}
+              {% set args_copy = request.args.to_dict() %}
+              {% set _ = args_copy.update({'page': p}) %}
+              <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('districts.district_detail', slug=district.slug, **args_copy) }}">{{ p }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="glass-card p-5 text-center">
+        <i class="bi bi-building-slash display-4 text-muted"></i>
+        <h3 class="h5 mt-3">No PGs found in {{ district.name }} for these filters</h3>
+        <a href="{{ url_for('districts.district_detail', slug=district.slug) }}" class="btn btn-tns-outline mt-2">Reset District Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

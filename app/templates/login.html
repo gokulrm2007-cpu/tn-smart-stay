@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Sign In – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center align-items-stretch g-0 shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 960px; margin-inline: auto;">
+      <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 text-white position-relative bg-navy-teal">
+        <div>
+          <h2 class="text-white h3 mb-2">Welcome Back</h2>
+          <p class="small opacity-85">Access your allotment requests, prediction history, PG owner listings, or admin dashboard.</p>
+        </div>
+        <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
+          <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Demo Setup Note</div>
+          <div>Configure demo credentials via <code>.env</code> and run <code>python seed_data.py</code>. Never hardcode production secrets.</div>
+        </div>
+      </div>
+
+      <div class="col-md-7 p-4 p-lg-5">
+        <h1 class="h3 mb-1">Sign In to TN Smart Stay</h1>
+        <p class="text-muted small mb-4">Enter your registered email and password.</p>
+
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", autocomplete="username", placeholder="you@example.com") }}
+            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.password.label(class="form-label") }}
+            <div class="input-group">
+              {{ form.password(class="form-control", id="login-password", autocomplete="current-password", placeholder="Enter password") }}
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="login-password" aria-pressed="false" aria-label="Show password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-check mb-4">
+            {{ form.remember_me(class="form-check-input") }}
+            {{ form.remember_me.label(class="form-check-label small") }}
+          </div>
+
+          <div class="d-grid mb-3">
+            {{ form.submit(class="btn btn-tns-primary py-2") }}
+          </div>
+        </form>
+
+        <div class="border-top pt-3 small d-flex flex-wrap justify-content-between gap-2">
+          <span>New resident? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create Account</a></span>
+          <span>Own a PG? <a href="{{ url_for('auth.register_owner') }}" class="fw-semibold">Register as Owner</a></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

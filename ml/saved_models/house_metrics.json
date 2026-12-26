@@ -1,0 +1,30 @@
+{
+  "dataset_note": "Synthetic Tamil Nadu demonstration dataset (not real market transactions).",
+  "total_samples": 4180,
+  "train_samples": 3344,
+  "test_samples": 836,
+  "best_model": "linear_regression",
+  "models": {
+    "linear_regression": {
+      "label": "Linear Regression",
+      "mae": 367701.06,
+      "mse": 326349773853.25,
+      "rmse": 571270.32,
+      "r2": 0.9244
+    },
+    "decision_tree": {
+      "label": "Decision Tree Regressor",
+      "mae": 704272.71,
+      "mse": 952545968119.33,
+      "rmse": 975984.61,
+      "r2": 0.7794
+    },
+    "random_forest": {
+      "label": "Random Forest Regressor",
+      "mae": 547275.9,
+      "mse": 624472670652.66,
+      "rmse": 790235.83,
+      "r2": 0.8554
+    }
+  }
+}

@@ -230,14 +230,8 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
                 area_objs[d["name"]].append(area)
         db.session.commit()
 
-        # 5. Seed 12 sample PGs per district (456 total)
-        existing_pg_count = PGAccommodation.query.count()
-        if existing_pg_count >= len(TN_DISTRICTS) * pgs_per_district and not force:
-            print(
-                f"Database already contains {len(district_objs)} districts and {existing_pg_count} PGs. Skipping duplicate seeding."
-            )
-            return
-
+        # 5. Seed sample PGs covering EVERY locality/area across all 38 districts
+        #    (at least pgs_per_district per district, and at least 1 PG per area!)
         rng = random.Random(2026)
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         categories_cycle = ["Men's", "Women's", "Co-Living"]
@@ -249,15 +243,31 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
             tier = d["tier"]
 
             existing_in_dist = PGAccommodation.query.filter_by(district_id=dist.id).count()
-            to_create = max(0, pgs_per_district - existing_in_dist)
+            areas_with_pg = {
+                row[0]
+                for row in db.session.query(PGAccommodation.area_id)
+                .filter_by(district_id=dist.id)
+                .distinct()
+                .all()
+            }
+            missing_areas = [a for a in d_areas if a.id not in areas_with_pg]
+            target_total = max(pgs_per_district, len(d_areas))
+            to_create = max(len(missing_areas), target_total - existing_in_dist)
+
+            if to_create <= 0 and not force:
+                continue
 
             for i in range(to_create):
                 cat = categories_cycle[(i + d_idx) % 3]
-                area = d_areas[i % len(d_areas)]
-                prefix = PG_NAME_PREFIXES[cat][(i + d_idx) % len(PG_NAME_PREFIXES[cat])]
-                suffix = PG_NAME_SUFFIXES[cat][i % len(PG_NAME_SUFFIXES[cat])]
+                if i < len(missing_areas):
+                    area = missing_areas[i]
+                else:
+                    area = d_areas[i % len(d_areas)]
+                idx_num = existing_in_dist + i + 1
+                prefix = PG_NAME_PREFIXES[cat][(idx_num + d_idx) % len(PG_NAME_PREFIXES[cat])]
+                suffix = PG_NAME_SUFFIXES[cat][idx_num % len(PG_NAME_SUFFIXES[cat])]
                 pg_name = f"{prefix} {suffix} – {area.name}"
-                base_slug = slugify(f"{pg_name} {dist.name} demo-{i + 1}")
+                base_slug = slugify(f"{pg_name} {dist.name} demo-{idx_num}")
                 # Ensure unique slug
                 slug = base_slug
                 ctr = 1

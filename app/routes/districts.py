@@ -164,11 +164,40 @@ def district_detail(slug):
         .group_by(PGAccommodation.category)
         .all()
     )
+    area_pg_counts = dict(
+        db.session.query(PGAccommodation.area_id, func.count(PGAccommodation.id))
+        .filter(
+            PGAccommodation.district_id == district.id,
+            PGAccommodation.verification_status != "Inactive",
+        )
+        .group_by(PGAccommodation.area_id)
+        .all()
+    )
+    area_bed_counts = dict(
+        db.session.query(PGAccommodation.area_id, func.coalesce(func.sum(Availability.available_beds), 0))
+        .join(Room, Room.pg_id == PGAccommodation.id)
+        .join(Availability, Availability.room_id == Room.id)
+        .filter(
+            PGAccommodation.district_id == district.id,
+            PGAccommodation.verification_status != "Inactive",
+        )
+        .group_by(PGAccommodation.area_id)
+        .all()
+    )
+    area_cards = [
+        {
+            "area": a,
+            "pg_count": area_pg_counts.get(a.id, 0),
+            "available_beds": int(area_bed_counts.get(a.id, 0)),
+        }
+        for a in areas
+    ]
 
     return render_template(
         "district_detail.html",
         district=district,
         areas=areas,
+        area_cards=area_cards,
         facilities=facilities,
         pgs=pagination.items,
         pagination=pagination,

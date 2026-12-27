@@ -361,6 +361,10 @@ def build():
       </div>
     </section>
     <section class="py-4"><div class="container">
+      <div class="glass-card p-3 mb-3">
+        <div class="small fw-semibold text-navy mb-2"><i class="bi bi-pin-map-fill text-teal me-1"></i>Browse Area-by-Area</div>
+        <div class="d-flex flex-wrap gap-2" id="dd-areas"></div>
+      </div>
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h2 class="h5 mb-0" id="dd-count">Loading listings...</h2>
         <select id="dd-cat" class="form-select form-select-sm" style="width:auto;"><option value="">All Categories</option><option value="Men's">Men's PG</option><option value="Women's">Women's PG</option><option value="Co-Living">Co-Living PG</option></select>
@@ -378,13 +382,23 @@ def build():
       document.getElementById('dd-title').textContent = 'PG Accommodations in ' + d.name;
       document.getElementById('dd-desc').textContent = d.description;
       const list = pgs.filter(p => p.district_slug === d.slug);
+      let selArea = '';
+      const areaWrap = document.getElementById('dd-areas');
+      const drawAreas = () => {{
+        const areaCounts = {{}};
+        list.forEach(p => {{ areaCounts[p.area] = (areaCounts[p.area]||0) + 1; }});
+        areaWrap.innerHTML = `<button type="button" data-area="" class="badge rounded-pill px-3 py-2 border ${{selArea===''?'bg-teal text-white border-teal':'text-bg-light text-navy'}}">All Areas (${{list.length}})</button>` +
+          d.areas.map(a => `<button type="button" data-area="${{esc(a)}}" class="badge rounded-pill px-3 py-2 border ${{selArea===a?'bg-teal text-white border-teal':'text-bg-light text-navy'}}">${{esc(a)}} (${{areaCounts[a]||0}})</button>`).join('');
+        areaWrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', ()=>{{ selArea = btn.dataset.area; drawAreas(); draw(); }}));
+      }};
       const draw = () => {{
         const c = document.getElementById('dd-cat').value;
-        const rows = list.filter(p => !c || p.category === c);
-        document.getElementById('dd-count').textContent = rows.length + ' PG listings in ' + d.name;
+        const rows = list.filter(p => (!c || p.category === c) && (!selArea || p.area === selArea));
+        document.getElementById('dd-count').textContent = rows.length + ' PG listings in ' + (selArea ? selArea + ', ' : '') + d.name;
         document.getElementById('dd-grid').innerHTML = rows.map(pgCard).join('');
       }};
       document.getElementById('dd-cat').addEventListener('change', draw);
+      drawAreas();
       draw();
     }});
     </script>"""

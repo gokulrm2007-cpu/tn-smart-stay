@@ -9,6 +9,7 @@ __pycache__/
 venv/
 .venv/
 .pytest_cache/
+tests/tmp_uploads/
 
 # Local fallback DBs & user uploads
 instance/

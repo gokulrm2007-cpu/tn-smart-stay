@@ -54,17 +54,17 @@
             <li class="nav-item">
               <a class="nav-link {% if request.blueprint == 'districts' %}active{% endif %}" href="{{ url_for('districts.list_districts') }}">38 Districts</a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link {% if request.endpoint == 'pg.find_pg' %}active{% endif %}" href="{{ url_for('pg.find_pg') }}">Find PG</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link {% if request.endpoint == 'pg.mens_pg' %}active{% endif %}" href="{{ url_for('pg.mens_pg') }}">Men's PG</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link {% if request.endpoint == 'pg.womens_pg' %}active{% endif %}" href="{{ url_for('pg.womens_pg') }}">Women's PG</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link {% if request.endpoint == 'pg.coliving_pg' %}active{% endif %}" href="{{ url_for('pg.coliving_pg') }}">Co-Living</a>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle {% if request.blueprint == 'pg' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Find PG
+              </a>
+              <ul class="dropdown-menu shadow-sm border-0 rounded-3">
+                <li><a class="dropdown-item py-2" href="{{ url_for('pg.find_pg') }}"><i class="bi bi-search me-2 text-teal"></i>All PG Listings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('pg.mens_pg') }}"><i class="bi bi-person-standing me-2 text-navy"></i>Men's PG</a></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('pg.womens_pg') }}"><i class="bi bi-person-standing-dress me-2 text-teal"></i>Women's PG</a></li>
+                <li><a class="dropdown-item py-2" href="{{ url_for('pg.coliving_pg') }}"><i class="bi bi-people me-2 text-emerald"></i>Co-Living PG</a></li>
+              </ul>
             </li>
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle {% if request.blueprint == 'predictions' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">

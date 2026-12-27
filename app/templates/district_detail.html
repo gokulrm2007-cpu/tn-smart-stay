@@ -86,7 +86,7 @@
             <a href="{{ url_for('districts.district_detail', slug=district.slug, area_id=ac.area.id) }}"
                class="badge rounded-pill px-3 py-2 text-decoration-none border {% if is_sel %}bg-teal text-white border-teal{% else %}text-bg-light text-navy{% endif %}">
               {{ ac.area.name }}{% if ac.area.pincode %} <span class="opacity-75">({{ ac.area.pincode }})</span>{% endif %}
-              &middot; <strong>{{ ac.pg_count }}</strong> PGs &middot; <span class="{% if is_sel %}text-white{% else %}text-success{% endif %}">{{ ac.available_beds }} beds</span>
+              &middot; <strong>{{ ac.pg_count }}</strong> PG{{ '' if ac.pg_count == 1 else 's' }} &middot; <span class="{% if is_sel %}text-white{% else %}text-success{% endif %}">{{ ac.available_beds }} bed{{ '' if ac.available_beds == 1 else 's' }}</span>
             </a>
           {% endfor %}
         </div>

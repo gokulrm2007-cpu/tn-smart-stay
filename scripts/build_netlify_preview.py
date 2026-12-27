@@ -41,10 +41,16 @@ COMMON_NAV = """
         <ul class="navbar-nav mx-auto align-items-xl-center gap-xl-1 mb-2 mb-xl-0">
           <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
           <li class="nav-item"><a class="nav-link" href="/districts.html">38 Districts</a></li>
-          <li class="nav-item"><a class="nav-link" href="/pgs.html">Find PG</a></li>
-          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Men%27s">Men's PG</a></li>
-          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Women%27s">Women's PG</a></li>
-          <li class="nav-item"><a class="nav-link" href="/pgs.html?category=Co-Living">Co-Living</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Find PG</a>
+            <ul class="dropdown-menu shadow-sm border-0 rounded-3">
+              <li><a class="dropdown-item py-2" href="/pgs.html">All PG Listings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item py-2" href="/pgs.html?category=Men%27s">Men's PG</a></li>
+              <li><a class="dropdown-item py-2" href="/pgs.html?category=Women%27s">Women's PG</a></li>
+              <li><a class="dropdown-item py-2" href="/pgs.html?category=Co-Living">Co-Living PG</a></li>
+            </ul>
+          </li>
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">ML Predictions</a>
             <ul class="dropdown-menu shadow-sm border-0 rounded-3">

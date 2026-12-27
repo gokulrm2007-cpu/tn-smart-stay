@@ -520,11 +520,20 @@ a:hover {
 .form-select {
   border-color: #cbd5e1;
   border-radius: 10px;
-  padding: 0.58rem 2.25rem 0.58rem 0.85rem;
+  padding: 0.56rem 2.25rem 0.56rem 0.85rem;
   font-size: max(0.95rem, 1em);
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
+  line-height: 1.4;
+  white-space: nowrap;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-color: #fff;
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 12px;
+}
+.form-select::picker-icon {
+  display: none;
 }
 .form-select-sm {
   padding: 0.35rem 2rem 0.35rem 0.7rem;

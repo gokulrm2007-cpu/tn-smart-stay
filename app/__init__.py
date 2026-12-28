@@ -1,5 +1,6 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, jsonify
+from sqlalchemy import text
 from config import config_map
 from app.extensions import db, login_manager, migrate, csrf
 from app.models import User, District
@@ -29,6 +30,17 @@ def create_app(config_name: str = None) -> Flask:
             return db.session.get(User, int(user_id))
         except (TypeError, ValueError):
             return None
+
+    # Render health check: verifies both the Flask process and database connection.
+    @app.get("/healthz")
+    def healthz():
+        try:
+            db.session.execute(text("SELECT 1"))
+            return jsonify({"status": "ok", "database": "connected"}), 200
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Health check could not reach the database")
+            return jsonify({"status": "error", "database": "unavailable"}), 503
 
     # Jinja filters & global helpers
     app.jinja_env.filters["inr"] = format_inr

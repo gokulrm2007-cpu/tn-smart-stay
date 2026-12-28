@@ -154,6 +154,9 @@ def _make_png_bytes():
 
 
 def test_home_and_static_pages(client):
+    hz = client.get("/healthz")
+    assert hz.status_code == 200
+    assert hz.get_json()["database"] == "connected"
     assert client.get("/").status_code == 200
     assert client.get("/about").status_code == 200
     assert client.get("/contact").status_code == 200

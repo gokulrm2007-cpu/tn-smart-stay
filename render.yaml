@@ -4,7 +4,8 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt && python scripts/generate_district_banners.py && python ml/train_house_model.py && python ml/train_pg_rent_model.py
-    startCommand: gunicorn "app:create_app('production')" --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    startCommand: gunicorn "app:create_app('production')" --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    healthCheckPath: /healthz
     envVars:
       - key: FLASK_ENV
         value: production
@@ -13,4 +14,6 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: USE_SQLITE_FALLBACK
-        value: "1"
+        value: "0"
+      - key: MAX_CONTENT_LENGTH_MB
+        value: "8"

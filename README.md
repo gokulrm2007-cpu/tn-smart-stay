@@ -9,6 +9,7 @@ A complete, responsive, database-driven Flask + MySQL 8+ + Bootstrap 5 + Scikit-
 - **Detailed Source Code & Viva Explanation:** [PROJECT_EXPLANATION.md](PROJECT_EXPLANATION.md)
 - **MySQL 8+ Relational Schema:** [schema.sql](schema.sql)
 - **Automated MySQL Setup Script:** [scripts/setup_mysql.py](scripts/setup_mysql.py)
+- **Cloud Deployment Guide (Railway MySQL + Render):** [DEPLOY_RAILWAY_RENDER.md](DEPLOY_RAILWAY_RENDER.md)
 
 ---
 

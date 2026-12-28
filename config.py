@@ -9,6 +9,12 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 def _build_mysql_uri() -> str:
     explicit_url = os.environ.get("DATABASE_URL", "").strip()
     if explicit_url:
+        # Railway/cloud MySQL providers may supply mysql:// or mariadb:// URLs.
+        # Force the PyMySQL driver included in requirements.txt.
+        if explicit_url.startswith("mysql://"):
+            explicit_url = explicit_url.replace("mysql://", "mysql+pymysql://", 1)
+        elif explicit_url.startswith("mariadb://"):
+            explicit_url = explicit_url.replace("mariadb://", "mysql+pymysql://", 1)
         return explicit_url
 
     use_sqlite = os.environ.get("USE_SQLITE_FALLBACK", "0").strip().lower() in ("1", "true", "yes")

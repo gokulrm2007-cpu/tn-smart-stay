@@ -53,6 +53,9 @@
           <span>New resident? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create Account</a></span>
           <span>Own a PG? <a href="{{ url_for('auth.register_owner') }}" class="fw-semibold">Register as Owner</a></span>
         </div>
+        <div class="mt-2 small text-center">
+          <a href="{{ url_for('auth.admin_login') }}" class="text-muted"><i class="bi bi-shield-lock me-1"></i>Administrator? Go to Admin Login &rarr;</a>
+        </div>
       </div>
     </div>
   </div>

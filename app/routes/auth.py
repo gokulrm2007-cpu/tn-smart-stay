@@ -52,6 +52,35 @@ def login():
     return render_template("login.html", form=form)
 
 
+@auth_bp.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if current_user.is_authenticated:
+        if current_user.is_admin:
+            return redirect(url_for("admin.dashboard"))
+        flash("You are signed in as a non-admin account. Please sign out first to access Admin Login.", "warning")
+        return redirect(url_for("auth.profile"))
+
+    form = LoginForm()
+    if form.validate_on_submit():
+        email = form.email.data.strip().lower()
+        user = User.query.filter_by(email=email).first()
+        if not user or not user.check_password(form.password.data):
+            flash("Invalid administrator email or password.", "danger")
+            return render_template("admin_login.html", form=form)
+        if not user.is_active:
+            flash("This administrator account is disabled.", "danger")
+            return render_template("admin_login.html", form=form)
+        if not user.is_admin:
+            flash("Access denied: this login is for administrators only. Use User Login instead.", "danger")
+            return render_template("admin_login.html", form=form)
+
+        login_user(user, remember=form.remember_me.data)
+        flash(f"Administrator sign-in successful. Welcome, {user.full_name}!", "success")
+        return redirect(url_for("admin.dashboard"))
+
+    return render_template("admin_login.html", form=form)
+
+
 def _post_login_redirect(user: User) -> str:
     if user.is_admin:
         return url_for("admin.dashboard")

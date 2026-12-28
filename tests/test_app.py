@@ -225,6 +225,33 @@ def test_rbac_protects_admin_and_owner_routes(client):
     assert client.get("/admin/dashboard").status_code == 200
 
 
+def test_separate_admin_login(client):
+    assert client.get("/admin/login").status_code == 200
+    # Ordinary resident rejected from dedicated Admin Login
+    r_bad = client.post(
+        "/admin/login",
+        data={"email": "resident@test.com", "password": "TestPass@123"},
+        follow_redirects=True,
+    )
+    assert r_bad.status_code == 200
+    assert b"administrators only" in r_bad.data
+    # Wrong admin password rejected
+    r_wrong = client.post(
+        "/admin/login",
+        data={"email": "admin@test.com", "password": "WrongPassword"},
+        follow_redirects=True,
+    )
+    assert b"Invalid administrator email or password" in r_wrong.data
+    # Correct admin password accepted
+    r_ok = client.post(
+        "/admin/login",
+        data={"email": "admin@test.com", "password": "AdminPass@123"},
+        follow_redirects=True,
+    )
+    assert r_ok.status_code == 200
+    assert b"Administrator sign-in successful" in r_ok.data
+
+
 def test_owner_create_pg_and_admin_verify(app, client):
     _login(client, "owner@test.com", "OwnerPass@123")
     with app.app_context():

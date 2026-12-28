@@ -61,8 +61,8 @@ COMMON_NAV = """
           <li class="nav-item"><a class="nav-link" href="/about.html">About</a></li>
         </ul>
         <div class="d-flex align-items-center gap-2 flex-nowrap flex-shrink-0">
-          <a href="/login.html" class="btn btn-sm btn-tns-outline rounded-pill px-3 text-nowrap"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
-          <a href="/admin.html" class="btn btn-sm btn-tns-primary rounded-pill px-3 text-nowrap"><i class="bi bi-shield-lock me-1"></i>Admin</a>
+          <a href="/login.html" class="btn btn-sm btn-tns-outline rounded-pill px-3 text-nowrap"><i class="bi bi-person me-1"></i>User Login</a>
+          <a href="/admin-login.html" class="btn btn-sm btn-tns-navy rounded-pill px-3 text-nowrap"><i class="bi bi-shield-lock me-1"></i>Admin Login</a>
         </div>
       </div>
     </div>
@@ -83,8 +83,8 @@ COMMON_FOOTER = """
         <ul class="list-unstyled d-grid gap-1 small">
           <li><a href="/districts.html">All 38 Districts</a></li>
           <li><a href="/pgs.html">Find PG (557 Sample)</a></li>
-          <li><a href="/login.html">Login (Demo)</a></li>
-          <li><a href="/admin.html">Admin Dashboard (Demo)</a></li>
+          <li><a href="/login.html">User Login</a></li>
+          <li><a href="/admin-login.html">Admin Login (Password Protected)</a></li>
           <li><a href="/house-prediction.html">House Price Prediction</a></li>
           <li><a href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
           <li><a href="https://github.com/gokulrm2007-cpu/tn-smart-stay" target="_blank" rel="noopener">GitHub Source Code &rarr;</a></li>
@@ -629,87 +629,187 @@ def build():
     with open(os.path.join(OUT, "pg-rent-prediction.html"), "w", encoding="utf-8") as f:
         f.write(_page_shell("PG Rent Prediction – TN Smart Stay", rp_body, extra_scripts=rp_script))
 
-    # 8. login.html (Demo Preview UI — no real passwords or server auth on static Netlify)
+    # 8. login.html (Dedicated User / Resident & PG Owner Login — separate from Admin)
     login_body = """
     <section class="py-5">
       <div class="container">
         <div class="row justify-content-center align-items-stretch g-0 shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 960px; margin-inline: auto;">
           <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 text-white bg-navy-teal">
             <div>
-              <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-3">Static Demo Preview</span>
-              <h2 class="text-white h3 mb-2">Welcome to TN Smart Stay</h2>
-              <p class="small opacity-85">Preview the Resident, PG Owner, or Administrator experience across all 38 districts and 267 localities of Tamil Nadu.</p>
+              <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-3">Resident &amp; PG Owner Portal</span>
+              <h2 class="text-white h3 mb-2">User Login</h2>
+              <p class="small opacity-85">Browse 557 sample PG accommodations across all 38 districts and 267 localities of Tamil Nadu, compare facilities, and estimate house or PG rent prices.</p>
             </div>
             <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
-              <div class="fw-semibold mb-1"><i class="bi bi-shield-exclamation me-1"></i>Security Transparency</div>
-              <div>Real password hashing (Werkzeug), sessions (Flask-Login), CSRF tokens, and RBAC run in the Python Flask + MySQL backend. This static Netlify page lets visitors preview the UI without credentials.</div>
+              <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Demo Mode Notice</div>
+              <div>Real accounts, password hashing (Werkzeug), and MySQL persistence run in the Flask backend. This static Netlify page previews the User login flow without requiring any real credentials.</div>
             </div>
           </div>
 
           <div class="col-md-7 p-4 p-lg-5">
-            <h1 class="h3 mb-1">Sign In (Demo Preview)</h1>
-            <p class="text-muted small mb-4">Choose a preview role below — no real email or password is required or sent to any server.</p>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-person-circle text-teal fs-4"></i>
+              <h1 class="h3 mb-0">User / Owner Sign In</h1>
+            </div>
+            <p class="text-muted small mb-4">For students, working professionals, and PG owners. Administrators must use the separate Admin Login page.</p>
 
-            <form id="demo-login-form">
+            <form id="user-login-form">
               <div class="mb-3">
-                <label class="form-label" for="dl-role">Preview Role</label>
-                <select id="dl-role" class="form-select">
-                  <option value="admin" selected>Administrator (Opens Admin Dashboard)</option>
-                  <option value="owner">PG Owner (Opens Owner Preview)</option>
-                  <option value="user">Resident / Student (Browse &amp; Search PGs)</option>
+                <label class="form-label" for="ul-role">Account Type</label>
+                <select id="ul-role" class="form-select">
+                  <option value="user" selected>Resident / Student</option>
+                  <option value="owner">PG Owner</option>
                 </select>
               </div>
               <div class="mb-3">
-                <label class="form-label" for="dl-name">Display Name (optional)</label>
-                <input id="dl-name" type="text" class="form-control" placeholder="e.g., Gokul R M">
+                <label class="form-label" for="ul-name">Full Name</label>
+                <input id="ul-name" type="text" class="form-control" placeholder="e.g., Priya M.">
               </div>
               <div class="mb-3">
-                <label class="form-label" for="dl-email">Demo Email (optional)</label>
-                <input id="dl-email" type="email" class="form-control" placeholder="demo@tnsmartstay.example">
+                <label class="form-label" for="ul-email">Email Address</label>
+                <input id="ul-email" type="email" class="form-control" placeholder="you@example.com" required>
               </div>
               <div class="mb-4">
-                <label class="form-label" for="dl-pwd">Demo Password Field (UI preview only)</label>
+                <label class="form-label" for="ul-pwd">Password</label>
                 <div class="input-group">
-                  <input id="dl-pwd" type="password" class="form-control" placeholder="Any value for UI preview (not stored)">
-                  <button class="btn btn-outline-secondary" type="button" id="dl-toggle-pwd" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                  <input id="ul-pwd" type="password" class="form-control" placeholder="Enter your password (UI preview)" required>
+                  <button class="btn btn-outline-secondary" type="button" id="ul-toggle-pwd" aria-label="Show password"><i class="bi bi-eye"></i></button>
                 </div>
               </div>
               <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-tns-primary py-2"><i class="bi bi-box-arrow-in-right me-1"></i>Enter Demo Dashboard</button>
-                <a href="/admin.html" class="btn btn-tns-outline py-2"><i class="bi bi-shield-lock me-1"></i>Skip Directly to Admin Preview</a>
+                <button type="submit" class="btn btn-tns-primary py-2"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In as User</button>
               </div>
             </form>
 
-            <div id="dl-status" class="alert alert-success small mt-3 d-none"></div>
+            <div id="ul-status" class="alert alert-success small mt-3 d-none"></div>
+
+            <div class="border-top pt-3 mt-4 small text-center">
+              <i class="bi bi-shield-lock text-navy me-1"></i>Are you an Administrator?
+              <a href="/admin-login.html" class="fw-semibold text-navy">Go to Admin Login &rarr;</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
     """
     login_script = """<script>
-    document.getElementById('dl-toggle-pwd').addEventListener('click', () => {
-      const i = document.getElementById('dl-pwd');
+    document.getElementById('ul-toggle-pwd').addEventListener('click', () => {
+      const i = document.getElementById('ul-pwd');
       const show = i.type === 'password';
       i.type = show ? 'text' : 'password';
-      document.querySelector('#dl-toggle-pwd i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+      document.querySelector('#ul-toggle-pwd i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
     });
-    document.getElementById('demo-login-form').addEventListener('submit', (e) => {
+    document.getElementById('user-login-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const role = document.getElementById('dl-role').value;
-      const name = document.getElementById('dl-name').value.trim() || (role === 'admin' ? 'Demo Administrator' : (role === 'owner' ? 'Demo PG Owner' : 'Demo Resident'));
-      sessionStorage.setItem('tns_demo_role', role);
-      sessionStorage.setItem('tns_demo_name', name);
-      const st = document.getElementById('dl-status');
+      const role = document.getElementById('ul-role').value;
+      const email = document.getElementById('ul-email').value.trim();
+      const name = document.getElementById('ul-name').value.trim() || email.split('@')[0] || 'Demo User';
+      sessionStorage.setItem('tns_user_role', role);
+      sessionStorage.setItem('tns_user_name', name);
+      const st = document.getElementById('ul-status');
       st.classList.remove('d-none');
-      st.textContent = 'Entering ' + role.toUpperCase() + ' demo preview as ' + name + '...';
-      setTimeout(() => {
-        if (role === 'admin' || role === 'owner') location.href = '/admin.html';
-        else location.href = '/pgs.html';
-      }, 350);
+      st.textContent = 'Signed in (Demo) as ' + name + ' (' + role + '). Redirecting to PG directory...';
+      setTimeout(() => { location.href = '/pgs.html'; }, 400);
     });
     </script>"""
     with open(os.path.join(OUT, "login.html"), "w", encoding="utf-8") as f:
-        f.write(_page_shell("Login (Demo Preview) – TN Smart Stay", login_body, extra_scripts=login_script))
+        f.write(_page_shell("User Login – TN Smart Stay", login_body, extra_scripts=login_script))
+
+    # 8b. admin-login.html (Dedicated Password-Protected Admin Login — SHA-256 demo gate)
+    admin_login_body = """
+    <section class="py-5">
+      <div class="container">
+        <div class="row justify-content-center align-items-stretch g-0 shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 920px; margin-inline: auto;">
+          <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 text-white bg-navy">
+            <div>
+              <span class="badge rounded-pill bg-warning text-dark mb-3"><i class="bi bi-shield-lock-fill me-1"></i>Restricted Portal</span>
+              <h2 class="text-white h3 mb-2">Admin Login</h2>
+              <p class="small opacity-75">Enter the Administrator password to unlock the TN Smart Stay Admin Dashboard (all 38 districts, 267 localities, 557 sample PGs &amp; analytics).</p>
+            </div>
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
+              <div class="fw-semibold mb-1"><i class="bi bi-key-fill text-warning me-1"></i>Security Note</div>
+              <div>This static Netlify gate verifies a SHA-256 hash in the browser for demo preview only. Full server-side Admin authentication (Werkzeug + MySQL + RBAC) runs at <code>/admin/login</code> in the Flask backend.</div>
+            </div>
+          </div>
+
+          <div class="col-md-7 p-4 p-lg-5">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-shield-check text-teal fs-4"></i>
+              <h1 class="h3 mb-0">Administrator Sign In</h1>
+            </div>
+            <p class="text-muted small mb-4">Protected access — enter your Administrator ID and password.</p>
+
+            <form id="admin-login-form">
+              <div class="mb-3">
+                <label class="form-label" for="al-email">Admin Email / ID</label>
+                <input id="al-email" type="text" class="form-control" autocomplete="username" placeholder="admin@tnsmartstay.example" required>
+              </div>
+              <div class="mb-4">
+                <label class="form-label" for="al-pwd">Admin Password <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input id="al-pwd" type="password" class="form-control" autocomplete="current-password" placeholder="Enter admin password" required>
+                  <button class="btn btn-outline-secondary" type="button" id="al-toggle-pwd" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                </div>
+              </div>
+              <div id="al-error" class="alert alert-danger small py-2 d-none" role="alert"></div>
+              <div id="al-ok" class="alert alert-success small py-2 d-none" role="status"></div>
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-tns-navy py-2"><i class="bi bi-shield-lock me-1"></i>Verify Password &amp; Enter Admin</button>
+              </div>
+            </form>
+
+            <div class="border-top pt-3 mt-4 small text-center">
+              Resident or PG Owner? <a href="/login.html" class="fw-semibold text-teal">Go to User Login &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+    admin_login_script = """<script>
+    const ADMIN_PASS_SHA256 = "3808ee20fb2792ae7af3265839dee13cfe04f25635fdf45f5bbf530f3b81b105";
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    document.getElementById('al-toggle-pwd').addEventListener('click', () => {
+      const i = document.getElementById('al-pwd');
+      const show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      document.querySelector('#al-toggle-pwd i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('al-error');
+      const okEl = document.getElementById('al-ok');
+      errEl.classList.add('d-none');
+      okEl.classList.add('d-none');
+
+      const email = document.getElementById('al-email').value.trim();
+      const pwd = document.getElementById('al-pwd').value;
+      if (!pwd) {
+        errEl.textContent = "Please enter the administrator password.";
+        errEl.classList.remove('d-none');
+        return;
+      }
+      const digest = await sha256Hex(pwd);
+      if (digest !== ADMIN_PASS_SHA256) {
+        errEl.textContent = "Incorrect administrator password. Access denied.";
+        errEl.classList.remove('d-none');
+        document.getElementById('al-pwd').focus();
+        return;
+      }
+      sessionStorage.setItem('tns_admin_unlocked', '1');
+      sessionStorage.setItem('tns_demo_role', 'admin');
+      sessionStorage.setItem('tns_demo_name', email || 'Administrator');
+      okEl.textContent = "Password verified. Opening Admin Dashboard...";
+      okEl.classList.remove('d-none');
+      setTimeout(() => { location.href = '/admin.html'; }, 350);
+    });
+    </script>"""
+    with open(os.path.join(OUT, "admin-login.html"), "w", encoding="utf-8") as f:
+        f.write(_page_shell("Admin Login – TN Smart Stay", admin_login_body, extra_scripts=admin_login_script))
 
     # 9. admin.html (Interactive Admin Dashboard Preview using live exported JSON + Chart.js)
     admin_body = f"""
@@ -722,7 +822,7 @@ def build():
             <p class="small opacity-85 mb-0">Signed in preview as: <strong id="adm-who">Demo Administrator</strong> &middot; Live analytics across all 38 districts, 267 localities &amp; 557 sample PGs.</p>
           </div>
           <div class="d-flex gap-2">
-            <a href="/login.html" class="btn btn-outline-light btn-sm rounded-pill px-3" id="adm-logout"><i class="bi bi-box-arrow-right me-1"></i>Switch Role / Logout</a>
+            <a href="/admin-login.html" class="btn btn-outline-light btn-sm rounded-pill px-3" id="adm-logout"><i class="bi bi-box-arrow-right me-1"></i>Lock / Sign Out</a>
           </div>
         </div>
       </div>
@@ -837,9 +937,23 @@ def build():
     </section>
     """
     admin_script = f"""<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script>{shared_js}
+    if (sessionStorage.getItem('tns_admin_unlocked') !== '1') {{
+      document.querySelector('main').innerHTML = `
+        <section class="py-5"><div class="container"><div class="glass-card p-5 text-center mx-auto" style="max-width:520px;">
+          <i class="bi bi-shield-lock-fill display-3 text-navy"></i>
+          <h1 class="h4 mt-3">Administrator Password Required</h1>
+          <p class="text-muted small mb-4">This Admin Dashboard is separated from User Login. Please sign in with the Administrator password to continue.</p>
+          <div class="d-flex justify-content-center gap-2">
+            <a href="/admin-login.html" class="btn btn-tns-navy px-4"><i class="bi bi-key me-1"></i>Go to Admin Login</a>
+            <a href="/login.html" class="btn btn-tns-outline">User Login</a>
+          </div>
+        </div></div></section>`;
+      throw new Error('Admin login required');
+    }}
     const demoName = sessionStorage.getItem('tns_demo_name');
     if (demoName) document.getElementById('adm-who').textContent = demoName;
     document.getElementById('adm-logout').addEventListener('click', () => {{
+      sessionStorage.removeItem('tns_admin_unlocked');
       sessionStorage.removeItem('tns_demo_role');
       sessionStorage.removeItem('tns_demo_name');
     }});

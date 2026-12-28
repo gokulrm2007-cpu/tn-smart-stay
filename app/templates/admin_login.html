@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Administrator Login – TN Smart Stay{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center align-items-stretch g-0 shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 900px; margin-inline: auto;">
+      <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 text-white bg-navy">
+        <div>
+          <span class="badge rounded-pill bg-warning text-dark mb-3"><i class="bi bi-shield-lock-fill me-1"></i>Restricted Portal</span>
+          <h2 class="text-white h3 mb-2">Admin Login</h2>
+          <p class="small opacity-75">Authorized administrators only. Manage all 38 districts, verify PG listings, monitor room allotments, and review analytics.</p>
+        </div>
+        <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
+          <div class="fw-semibold mb-1"><i class="bi bi-key-fill text-warning me-1"></i>Password Verification</div>
+          <div>Protected by Werkzeug password hashing, Flask-Login sessions, CSRF tokens, and role-based access control.</div>
+        </div>
+      </div>
+
+      <div class="col-md-7 p-4 p-lg-5">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <i class="bi bi-shield-check text-teal fs-4"></i>
+          <h1 class="h3 mb-0">Administrator Sign In</h1>
+        </div>
+        <p class="text-muted small mb-4">Enter your administrator email and password configured in <code>.env</code>.</p>
+
+        <form method="POST" action="{{ url_for('auth.admin_login') }}">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", autocomplete="username", placeholder="admin@tnsmartstay.example") }}
+            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.password.label(class="form-label") }}
+            <div class="input-group">
+              {{ form.password(class="form-control", id="admin-login-password", autocomplete="current-password", placeholder="Enter admin password") }}
+              <button class="btn btn-outline-secondary" type="button" data-toggle-password="admin-login-password" aria-pressed="false" aria-label="Show password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-check mb-4">
+            {{ form.remember_me(class="form-check-input") }}
+            {{ form.remember_me.label(class="form-check-label small") }}
+          </div>
+
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-tns-navy py-2"><i class="bi bi-shield-lock me-1"></i>Sign In to Admin Dashboard</button>
+          </div>
+        </form>
+
+        <div class="border-top pt-3 small text-center">
+          Resident or PG Owner? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Go to User Login &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

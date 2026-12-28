@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login (Demo Preview) – TN Smart Stay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<div class="bg-navy text-white-50 py-1 px-3 small d-none d-md-block">
+  <div class="container d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-geo-alt-fill text-emerald me-1"></i><strong>TN Smart Stay</strong> &middot; Public Demo Preview (38 Districts &middot; 267 Areas &middot; 557 Sample PGs)</span>
+    <span><i class="bi bi-info-circle me-1"></i>Full MySQL auth, uploads &amp; bookings run in Flask backend</span>
+  </div>
+</div>
+<header class="sticky-top tns-navbar">
+  <nav class="navbar navbar-expand-xl py-2" aria-label="Main navigation">
+    <div class="container-fluid px-3 px-xxl-5">
+      <a class="navbar-brand" href="/index.html">
+        <span class="brand-mark"><i class="bi bi-houses-fill"></i></span>
+        <span>TN <span class="text-teal">Smart Stay</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-auto align-items-xl-center gap-xl-1 mb-2 mb-xl-0">
+          <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/districts.html">38 Districts</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Find PG</a>
+            <ul class="dropdown-menu shadow-sm border-0 rounded-3">
+              <li><a class="dropdown-item py-2" href="/pgs.html">All PG Listings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item py-2" href="/pgs.html?category=Men%27s">Men's PG</a></li>
+              <li><a class="dropdown-item py-2" href="/pgs.html?category=Women%27s">Women's PG</a></li>
+              <li><a class="dropdown-item py-2" href="/pgs.html?category=Co-Living">Co-Living PG</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">ML Predictions</a>
+            <ul class="dropdown-menu shadow-sm border-0 rounded-3">
+              <li><a class="dropdown-item py-2" href="/house-prediction.html">House Price Prediction</a></li>
+              <li><a class="dropdown-item py-2" href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="/about.html">About</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 flex-nowrap flex-shrink-0">
+          <a href="/login.html" class="btn btn-sm btn-tns-outline rounded-pill px-3 text-nowrap"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+          <a href="/admin.html" class="btn btn-sm btn-tns-primary rounded-pill px-3 text-nowrap"><i class="bi bi-shield-lock me-1"></i>Admin</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="flex-grow-1">
+
+    <section class="py-5">
+      <div class="container">
+        <div class="row justify-content-center align-items-stretch g-0 shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 960px; margin-inline: auto;">
+          <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 text-white bg-navy-teal">
+            <div>
+              <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-3">Static Demo Preview</span>
+              <h2 class="text-white h3 mb-2">Welcome to TN Smart Stay</h2>
+              <p class="small opacity-85">Preview the Resident, PG Owner, or Administrator experience across all 38 districts and 267 localities of Tamil Nadu.</p>
+            </div>
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
+              <div class="fw-semibold mb-1"><i class="bi bi-shield-exclamation me-1"></i>Security Transparency</div>
+              <div>Real password hashing (Werkzeug), sessions (Flask-Login), CSRF tokens, and RBAC run in the Python Flask + MySQL backend. This static Netlify page lets visitors preview the UI without credentials.</div>
+            </div>
+          </div>
+
+          <div class="col-md-7 p-4 p-lg-5">
+            <h1 class="h3 mb-1">Sign In (Demo Preview)</h1>
+            <p class="text-muted small mb-4">Choose a preview role below — no real email or password is required or sent to any server.</p>
+
+            <form id="demo-login-form">
+              <div class="mb-3">
+                <label class="form-label" for="dl-role">Preview Role</label>
+                <select id="dl-role" class="form-select">
+                  <option value="admin" selected>Administrator (Opens Admin Dashboard)</option>
+                  <option value="owner">PG Owner (Opens Owner Preview)</option>
+                  <option value="user">Resident / Student (Browse &amp; Search PGs)</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="dl-name">Display Name (optional)</label>
+                <input id="dl-name" type="text" class="form-control" placeholder="e.g., Gokul R M">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="dl-email">Demo Email (optional)</label>
+                <input id="dl-email" type="email" class="form-control" placeholder="demo@tnsmartstay.example">
+              </div>
+              <div class="mb-4">
+                <label class="form-label" for="dl-pwd">Demo Password Field (UI preview only)</label>
+                <div class="input-group">
+                  <input id="dl-pwd" type="password" class="form-control" placeholder="Any value for UI preview (not stored)">
+                  <button class="btn btn-outline-secondary" type="button" id="dl-toggle-pwd" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                </div>
+              </div>
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-tns-primary py-2"><i class="bi bi-box-arrow-in-right me-1"></i>Enter Demo Dashboard</button>
+                <a href="/admin.html" class="btn btn-tns-outline py-2"><i class="bi bi-shield-lock me-1"></i>Skip Directly to Admin Preview</a>
+              </div>
+            </form>
+
+            <div id="dl-status" class="alert alert-success small mt-3 d-none"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+</main>
+
+<footer class="tns-footer">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+      <div class="col-lg-5">
+        <div class="d-flex align-items-center gap-2 mb-2"><span class="brand-mark"><i class="bi bi-houses-fill"></i></span><h5 class="mb-0 text-white">TN Smart Stay</h5></div>
+        <p class="small opacity-75">Find Your Stay. Explore 38 Districts. Predict Smart Property Prices. Static showcase exported from the full Flask + MySQL 8+ + Scikit-learn repository.</p>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="mb-2">Explore</h6>
+        <ul class="list-unstyled d-grid gap-1 small">
+          <li><a href="/districts.html">All 38 Districts</a></li>
+          <li><a href="/pgs.html">Find PG (557 Sample)</a></li>
+          <li><a href="/login.html">Login (Demo)</a></li>
+          <li><a href="/admin.html">Admin Dashboard (Demo)</a></li>
+          <li><a href="/house-prediction.html">House Price Prediction</a></li>
+          <li><a href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
+          <li><a href="https://github.com/gokulrm2007-cpu/tn-smart-stay" target="_blank" rel="noopener">GitHub Source Code &rarr;</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-4">
+        <h6 class="mb-2">Preview Notice</h6>
+        <p class="small text-warning mb-0">Netlify serves static HTML/CSS/JS/data only. Full MySQL authentication, owner photo uploads, transactional room allotment, and server-side Joblib ML predictions run in the Python Flask app (see <code>render.yaml</code> / <code>README.md</code>).</p>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between pt-3 small opacity-75">
+      <span>&copy; 2026 TN Smart Stay – Tamil Nadu PG &amp; Property Platform</span>
+      <span>Demo Listings &middot; Synthetic ML Estimates</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('dl-toggle-pwd').addEventListener('click', () => {
+      const i = document.getElementById('dl-pwd');
+      const show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      document.querySelector('#dl-toggle-pwd i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+    document.getElementById('demo-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const role = document.getElementById('dl-role').value;
+      const name = document.getElementById('dl-name').value.trim() || (role === 'admin' ? 'Demo Administrator' : (role === 'owner' ? 'Demo PG Owner' : 'Demo Resident'));
+      sessionStorage.setItem('tns_demo_role', role);
+      sessionStorage.setItem('tns_demo_name', name);
+      const st = document.getElementById('dl-status');
+      st.classList.remove('d-none');
+      st.textContent = 'Entering ' + role.toUpperCase() + ' demo preview as ' + name + '...';
+      setTimeout(() => {
+        if (role === 'admin' || role === 'owner') location.href = '/admin.html';
+        else location.href = '/pgs.html';
+      }, 350);
+    });
+    </script>
+</body>
+</html>

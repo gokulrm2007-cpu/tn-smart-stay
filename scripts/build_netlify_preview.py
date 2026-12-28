@@ -25,8 +25,8 @@ STATIC_SRC = os.path.join(BASE_DIR, "app", "static")
 COMMON_NAV = """
 <div class="bg-navy text-white-50 py-1 px-3 small d-none d-md-block">
   <div class="container d-flex justify-content-between align-items-center">
-    <span><i class="bi bi-geo-alt-fill text-emerald me-1"></i><strong>TN Smart Stay</strong> &middot; Static Netlify Preview (38 Districts &middot; 456 Sample PGs)</span>
-    <span><i class="bi bi-info-circle me-1"></i>Full auth, MySQL, uploads &amp; allotments run in Flask backend</span>
+    <span><i class="bi bi-geo-alt-fill text-emerald me-1"></i><strong>TN Smart Stay</strong> &middot; Public Demo Preview (38 Districts &middot; 267 Areas &middot; 557 Sample PGs)</span>
+    <span><i class="bi bi-info-circle me-1"></i>Full MySQL auth, uploads &amp; bookings run in Flask backend</span>
   </div>
 </div>
 <header class="sticky-top tns-navbar">
@@ -60,7 +60,10 @@ COMMON_NAV = """
           </li>
           <li class="nav-item"><a class="nav-link" href="/about.html">About</a></li>
         </ul>
-        <span class="badge rounded-pill bg-soft-teal text-teal px-3 py-2 border border-info-subtle"><i class="bi bi-cloud-check me-1"></i>Netlify Live Preview</span>
+        <div class="d-flex align-items-center gap-2 flex-nowrap flex-shrink-0">
+          <a href="/login.html" class="btn btn-sm btn-tns-outline rounded-pill px-3 text-nowrap"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+          <a href="/admin.html" class="btn btn-sm btn-tns-primary rounded-pill px-3 text-nowrap"><i class="bi bi-shield-lock me-1"></i>Admin</a>
+        </div>
       </div>
     </div>
   </nav>
@@ -79,7 +82,9 @@ COMMON_FOOTER = """
         <h6 class="mb-2">Explore</h6>
         <ul class="list-unstyled d-grid gap-1 small">
           <li><a href="/districts.html">All 38 Districts</a></li>
-          <li><a href="/pgs.html">Find PG (456 Sample)</a></li>
+          <li><a href="/pgs.html">Find PG (557 Sample)</a></li>
+          <li><a href="/login.html">Login (Demo)</a></li>
+          <li><a href="/admin.html">Admin Dashboard (Demo)</a></li>
           <li><a href="/house-prediction.html">House Price Prediction</a></li>
           <li><a href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
           <li><a href="https://github.com/gokulrm2007-cpu/tn-smart-stay" target="_blank" rel="noopener">GitHub Source Code &rarr;</a></li>
@@ -257,7 +262,7 @@ def build():
         <div class="col-lg-10 col-xl-9">
           <span class="hero-badge mb-3"><i class="bi bi-patch-check-fill text-emerald"></i>Tamil Nadu's Smart PG &amp; Property Platform</span>
           <h1 class="mb-3">Find Your Perfect PG Across Tamil Nadu</h1>
-          <p class="lead opacity-90 mb-4" style="max-width:680px;">Explore 456 sample PG listings across all 38 districts, inspect rooms &amp; photos, and try our house price and PG rent estimators.</p>
+          <p class="lead opacity-90 mb-4" style="max-width:680px;">Explore 557 sample PG listings across all 38 districts and 267 localities, inspect rooms &amp; photos, and try our house price and PG rent estimators.</p>
           <form action="/pgs.html" method="GET" class="hero-search-card mb-4">
             <div class="row g-2 align-items-end">
               <div class="col-md-4"><label class="form-label mb-1">District</label><select name="district" id="home-dist" class="form-select"><option value="">All 38 Districts</option></select></div>
@@ -268,7 +273,7 @@ def build():
           </form>
           <div class="d-flex flex-wrap gap-2">
             <div class="hero-stat-pill"><div class="fs-5 fw-bold">38</div><div class="small opacity-85">TN Districts</div></div>
-            <div class="hero-stat-pill"><div class="fs-5 fw-bold">456</div><div class="small opacity-85">Sample PGs</div></div>
+            <div class="hero-stat-pill"><div class="fs-5 fw-bold">557</div><div class="small opacity-85">Sample PGs</div></div>
             <div class="hero-stat-pill"><div class="fs-5 fw-bold">2 Models</div><div class="small opacity-85">Price &amp; Rent ML</div></div>
             <a href="/districts.html" class="btn btn-outline-light rounded-pill align-self-center ms-md-2 px-4">Explore 38 Districts &rarr;</a>
           </div>
@@ -297,7 +302,7 @@ def build():
     <section class="py-5"><div class="container">
       <div class="d-flex justify-content-between align-items-end mb-4">
         <div><span class="section-eyebrow">Featured Stays</span><h2 class="section-heading">Popular PG Accommodations</h2></div>
-        <a href="/pgs.html" class="btn btn-tns-outline btn-sm">Browse All 456</a>
+        <a href="/pgs.html" class="btn btn-tns-outline btn-sm">Browse All 557</a>
       </div>
       <div class="row g-4" id="home-featured"></div>
     </div></section>
@@ -413,7 +418,7 @@ def build():
 
     # 4. pgs.html (full client-side filter over all 456 PGs)
     p_body = """
-    <section class="page-hero"><div class="container"><h1 class="display-6 fw-bold">Find PG Accommodations</h1><p class="lead opacity-85 mb-0">Filter all 456 sample PG listings across 38 Tamil Nadu districts instantaneously.</p></div></section>
+    <section class="page-hero"><div class="container"><h1 class="display-6 fw-bold">Find PG Accommodations</h1><p class="lead opacity-85 mb-0">Filter all 557 sample PG listings across 38 Tamil Nadu districts and 267 localities instantaneously.</p></div></section>
     <section class="py-4"><div class="container-fluid px-3 px-xl-5"><div class="row g-4">
       <div class="col-lg-3"><div class="glass-card p-3 sticky-lg-top" style="top:86px;">
         <h2 class="h6 mb-3 pb-2 border-bottom">Smart Filters</h2>
@@ -624,11 +629,334 @@ def build():
     with open(os.path.join(OUT, "pg-rent-prediction.html"), "w", encoding="utf-8") as f:
         f.write(_page_shell("PG Rent Prediction – TN Smart Stay", rp_body, extra_scripts=rp_script))
 
-    # 8. about.html & 404.html
+    # 8. login.html (Demo Preview UI — no real passwords or server auth on static Netlify)
+    login_body = """
+    <section class="py-5">
+      <div class="container">
+        <div class="row justify-content-center align-items-stretch g-0 shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 960px; margin-inline: auto;">
+          <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 text-white bg-navy-teal">
+            <div>
+              <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-3">Static Demo Preview</span>
+              <h2 class="text-white h3 mb-2">Welcome to TN Smart Stay</h2>
+              <p class="small opacity-85">Preview the Resident, PG Owner, or Administrator experience across all 38 districts and 267 localities of Tamil Nadu.</p>
+            </div>
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
+              <div class="fw-semibold mb-1"><i class="bi bi-shield-exclamation me-1"></i>Security Transparency</div>
+              <div>Real password hashing (Werkzeug), sessions (Flask-Login), CSRF tokens, and RBAC run in the Python Flask + MySQL backend. This static Netlify page lets visitors preview the UI without credentials.</div>
+            </div>
+          </div>
+
+          <div class="col-md-7 p-4 p-lg-5">
+            <h1 class="h3 mb-1">Sign In (Demo Preview)</h1>
+            <p class="text-muted small mb-4">Choose a preview role below — no real email or password is required or sent to any server.</p>
+
+            <form id="demo-login-form">
+              <div class="mb-3">
+                <label class="form-label" for="dl-role">Preview Role</label>
+                <select id="dl-role" class="form-select">
+                  <option value="admin" selected>Administrator (Opens Admin Dashboard)</option>
+                  <option value="owner">PG Owner (Opens Owner Preview)</option>
+                  <option value="user">Resident / Student (Browse &amp; Search PGs)</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="dl-name">Display Name (optional)</label>
+                <input id="dl-name" type="text" class="form-control" placeholder="e.g., Gokul R M">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="dl-email">Demo Email (optional)</label>
+                <input id="dl-email" type="email" class="form-control" placeholder="demo@tnsmartstay.example">
+              </div>
+              <div class="mb-4">
+                <label class="form-label" for="dl-pwd">Demo Password Field (UI preview only)</label>
+                <div class="input-group">
+                  <input id="dl-pwd" type="password" class="form-control" placeholder="Any value for UI preview (not stored)">
+                  <button class="btn btn-outline-secondary" type="button" id="dl-toggle-pwd" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                </div>
+              </div>
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-tns-primary py-2"><i class="bi bi-box-arrow-in-right me-1"></i>Enter Demo Dashboard</button>
+                <a href="/admin.html" class="btn btn-tns-outline py-2"><i class="bi bi-shield-lock me-1"></i>Skip Directly to Admin Preview</a>
+              </div>
+            </form>
+
+            <div id="dl-status" class="alert alert-success small mt-3 d-none"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+    login_script = """<script>
+    document.getElementById('dl-toggle-pwd').addEventListener('click', () => {
+      const i = document.getElementById('dl-pwd');
+      const show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      document.querySelector('#dl-toggle-pwd i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+    document.getElementById('demo-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const role = document.getElementById('dl-role').value;
+      const name = document.getElementById('dl-name').value.trim() || (role === 'admin' ? 'Demo Administrator' : (role === 'owner' ? 'Demo PG Owner' : 'Demo Resident'));
+      sessionStorage.setItem('tns_demo_role', role);
+      sessionStorage.setItem('tns_demo_name', name);
+      const st = document.getElementById('dl-status');
+      st.classList.remove('d-none');
+      st.textContent = 'Entering ' + role.toUpperCase() + ' demo preview as ' + name + '...';
+      setTimeout(() => {
+        if (role === 'admin' || role === 'owner') location.href = '/admin.html';
+        else location.href = '/pgs.html';
+      }, 350);
+    });
+    </script>"""
+    with open(os.path.join(OUT, "login.html"), "w", encoding="utf-8") as f:
+        f.write(_page_shell("Login (Demo Preview) – TN Smart Stay", login_body, extra_scripts=login_script))
+
+    # 9. admin.html (Interactive Admin Dashboard Preview using live exported JSON + Chart.js)
+    admin_body = f"""
+    <section class="page-hero">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="badge rounded-pill bg-warning text-dark mb-2"><i class="bi bi-shield-lock-fill me-1"></i>Admin Dashboard &middot; Public Demo Preview</span>
+            <h1 class="h2 fw-bold mb-1">TN Smart Stay Admin Dashboard</h1>
+            <p class="small opacity-85 mb-0">Signed in preview as: <strong id="adm-who">Demo Administrator</strong> &middot; Live analytics across all 38 districts, 267 localities &amp; 557 sample PGs.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="/login.html" class="btn btn-outline-light btn-sm rounded-pill px-3" id="adm-logout"><i class="bi bi-box-arrow-right me-1"></i>Switch Role / Logout</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-4">
+      <div class="container-fluid px-3 px-xl-5">
+        <div class="alert alert-warning border-0 shadow-sm small mb-4">
+          <i class="bi bi-info-circle-fill me-1"></i>
+          <strong>Static Demo Mode:</strong> Verification and allotment actions update interactively inside your browser preview and reset on refresh. Real role-based authentication, CSRF protection, and MySQL persistence run in the Flask backend (<a href="https://github.com/gokulrm2007-cpu/tn-smart-stay" target="_blank" rel="noopener">GitHub Repo</a>).
+        </div>
+
+        <!-- KPI Row -->
+        <div class="row g-3 mb-4" id="adm-kpis"></div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+              <h2 class="h6 mb-3"><i class="bi bi-bar-chart text-teal me-1"></i>District-Wise PG Count (All 38 Official Districts)</h2>
+              <div style="height: 270px;"><canvas id="admDistChart"></canvas></div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+              <h2 class="h6 mb-3"><i class="bi bi-pie-chart text-teal me-1"></i>PG Category Split</h2>
+              <div style="height: 225px;"><canvas id="admCatChart"></canvas></div>
+              <div class="d-flex justify-content-around small text-center mt-2" id="adm-cat-nums"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-pills flex-wrap gap-2 mb-3" role="tablist">
+          <li class="nav-item"><button class="nav-link active rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-verify" type="button">PG Verification</button></li>
+          <li class="nav-item"><button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-districts" type="button">38 Districts &amp; 267 Areas</button></li>
+          <li class="nav-item"><button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-allot" type="button">Allotment Requests (Demo)</button></li>
+          <li class="nav-item"><button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-ml" type="button">ML Models Summary</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-verify">
+            <div class="glass-card p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Verify / Manage Sample PG Listings</h2>
+                <div class="d-flex gap-2">
+                  <input id="adm-pg-q" type="search" class="form-control form-control-sm" placeholder="Filter by PG or district..." style="width: 220px;">
+                  <select id="adm-pg-status" class="form-select form-select-sm" style="width: 150px;">
+                    <option value="">All Statuses</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Pending Verification">Pending Review</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrapper" style="max-height: 440px;">
+                <table class="table table-hover align-middle small">
+                  <thead><tr><th>PG Name</th><th>District / Area</th><th>Category</th><th>Min Rent</th><th>Beds</th><th>Status</th><th>Demo Action</th></tr></thead>
+                  <tbody id="adm-pg-rows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="tab-districts">
+            <div class="glass-card p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">All 38 Districts &amp; Expanded Localities</h2>
+                <input id="adm-d-q" type="search" class="form-control form-control-sm" placeholder="Search district or locality..." style="width: 240px;">
+              </div>
+              <div class="table-wrapper" style="max-height: 440px;">
+                <table class="table table-hover align-middle small">
+                  <thead><tr><th>#</th><th>District</th><th>Region</th><th>Localities</th><th>PGs</th><th>Open Beds</th><th>View</th></tr></thead>
+                  <tbody id="adm-d-rows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="tab-allot">
+            <div class="glass-card p-4">
+              <h2 class="h5 mb-3">Sample Room Allotment Queue (Demo)</h2>
+              <div class="table-wrapper">
+                <table class="table table-hover align-middle small">
+                  <thead><tr><th>Code</th><th>Applicant (Demo)</th><th>PG &amp; Room</th><th>Move-in</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="adm-allot-rows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="tab-ml">
+            <div class="row g-4">
+              <div class="col-md-6"><div class="glass-card p-4">
+                <h2 class="h6 mb-3"><i class="bi bi-house-check text-teal me-1"></i>House Price Prediction Models</h2>
+                <table class="table table-sm small mb-3"><thead><tr><th>Algorithm</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody>
+                  {"".join(f'<tr><td>{m["label"]}</td><td>₹{m["mae"]:,.0f}</td><td>₹{m["rmse"]:,.0f}</td><td class="fw-bold">{m["r2"]:.4f}</td></tr>' for m in house_metrics.get("models", {}).values())}
+                </tbody></table>
+                <a href="/house-prediction.html" class="btn btn-sm btn-tns-navy">Open Estimator &rarr;</a>
+              </div></div>
+              <div class="col-md-6"><div class="glass-card p-4">
+                <h2 class="h6 mb-3"><i class="bi bi-calculator text-emerald me-1"></i>PG Rent Prediction Models</h2>
+                <table class="table table-sm small mb-3"><thead><tr><th>Algorithm</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody>
+                  {"".join(f'<tr><td>{m["label"]}</td><td>₹{m["mae"]:,.0f}</td><td>₹{m["rmse"]:,.0f}</td><td class="fw-bold">{m["r2"]:.4f}</td></tr>' for m in rent_metrics.get("models", {}).values())}
+                </tbody></table>
+                <a href="/pg-rent-prediction.html" class="btn btn-sm btn-tns-primary">Open Estimator &rarr;</a>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+    admin_script = f"""<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script>{shared_js}
+    const demoName = sessionStorage.getItem('tns_demo_name');
+    if (demoName) document.getElementById('adm-who').textContent = demoName;
+    document.getElementById('adm-logout').addEventListener('click', () => {{
+      sessionStorage.removeItem('tns_demo_role');
+      sessionStorage.removeItem('tns_demo_name');
+    }});
+
+    Promise.all([fetch('/data/districts.json').then(r=>r.json()), fetch('/data/pgs.json').then(r=>r.json())]).then(([dists, pgs]) => {{
+      pgs.forEach(p => {{ p.statusLabel = p.verified ? 'Verified' : 'Pending Verification'; }});
+      const totalAreas = dists.reduce((s,d) => s + (d.areas ? d.areas.length : 0), 0);
+      const totalBeds = pgs.reduce((s,p) => s + (p.available_beds || 0), 0);
+
+      const renderKpis = () => {{
+        const ver = pgs.filter(p => p.statusLabel === 'Verified').length;
+        const pend = pgs.filter(p => p.statusLabel === 'Pending Verification').length;
+        const kpis = [
+          ['Districts', dists.length, 'bi-map', 'bg-primary-subtle text-primary'],
+          ['Localities / Areas', totalAreas, 'bi-pin-map', 'bg-info-subtle text-info'],
+          ['Total PGs', pgs.length, 'bi-buildings', 'bg-soft-teal text-teal'],
+          ['Verified PGs', ver, 'bi-patch-check', 'bg-soft-green text-emerald'],
+          ['Pending Review', pend, 'bi-hourglass-split', 'bg-warning-subtle text-warning'],
+          ['Open Beds', totalBeds, 'bi-door-open', 'bg-success-subtle text-success']
+        ];
+        document.getElementById('adm-kpis').innerHTML = kpis.map(([l,v,ic,c]) =>
+          `<div class="col-6 col-md-4 col-xl-2"><div class="stat-card h-100"><span class="stat-icon ${{c}}"><i class="bi ${{ic}}"></i></span><div><div class="fs-4 fw-bold text-navy lh-1">${{v}}</div><div class="small text-muted mt-1">${{l}}</div></div></div></div>`
+        ).join('');
+      }};
+      renderKpis();
+
+      // Charts
+      const mens = pgs.filter(p=>p.category==="Men's").length;
+      const womens = pgs.filter(p=>p.category==="Women's").length;
+      const coliv = pgs.filter(p=>p.category==="Co-Living").length;
+      new Chart(document.getElementById('admDistChart'), {{
+        type: 'bar',
+        data: {{ labels: dists.map(d=>d.name), datasets: [{{ label: 'PG Listings', data: dists.map(d=>d.pg_count), backgroundColor: '#0f766e', borderRadius: 4 }}] }},
+        options: {{ responsive: true, maintainAspectRatio: false, plugins: {{ legend: {{ display: false }} }}, scales: {{ x: {{ ticks: {{ font: {{ size: 9 }}, maxRotation: 60, minRotation: 45 }} }}, y: {{ beginAtZero: true }} }} }}
+      }});
+      new Chart(document.getElementById('admCatChart'), {{
+        type: 'doughnut',
+        data: {{ labels: ["Men's PG", "Women's PG", "Co-Living PG"], datasets: [{{ data: [mens, womens, coliv], backgroundColor: ['#0d2b52', '#0f766e', '#10b981'] }}] }},
+        options: {{ responsive: true, maintainAspectRatio: false }}
+      }});
+      document.getElementById('adm-cat-nums').innerHTML =
+        `<div><strong class="text-navy">${{mens}}</strong><div class="text-muted">Men's</div></div>
+         <div><strong class="text-teal">${{womens}}</strong><div class="text-muted">Women's</div></div>
+         <div><strong class="text-emerald">${{coliv}}</strong><div class="text-muted">Co-Living</div></div>`;
+
+      // Verification table
+      const drawPgs = () => {{
+        const q = document.getElementById('adm-pg-q').value.toLowerCase();
+        const st = document.getElementById('adm-pg-status').value;
+        const rows = pgs.filter(p => (!q || (p.name+' '+p.district+' '+p.area).toLowerCase().includes(q)) && (!st || p.statusLabel === st)).slice(0, 40);
+        document.getElementById('adm-pg-rows').innerHTML = rows.map(p => {{
+          const cls = p.statusLabel==='Verified'?'badge-verified':(p.statusLabel==='Rejected'?'bg-danger text-white':'badge-demo');
+          return `<tr>
+            <td><a href="/pg.html?slug=${{encodeURIComponent(p.slug)}}" class="fw-semibold text-navy">${{esc(p.name)}}</a></td>
+            <td>${{esc(p.area)}}, ${{esc(p.district)}}</td>
+            <td>${{esc(p.category)}}</td>
+            <td>${{fmtInr(p.min_rent)}}</td>
+            <td>${{p.available_beds}}</td>
+            <td><span class="badge rounded-pill ${{cls}}">${{esc(p.statusLabel)}}</span></td>
+            <td class="text-nowrap">
+              <button type="button" class="btn btn-sm btn-success py-0 px-2" data-id="${{p.id}}" data-act="Verified">Verify</button>
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" data-id="${{p.id}}" data-act="Rejected">Reject</button>
+            </td></tr>`;
+        }}).join('');
+        document.querySelectorAll('#adm-pg-rows button').forEach(b => b.addEventListener('click', () => {{
+          const pg = pgs.find(x => String(x.id) === b.dataset.id);
+          if (pg) {{ pg.statusLabel = b.dataset.act; renderKpis(); drawPgs(); }}
+        }}));
+      }};
+      document.getElementById('adm-pg-q').addEventListener('input', drawPgs);
+      document.getElementById('adm-pg-status').addEventListener('change', drawPgs);
+      drawPgs();
+
+      // Districts table
+      const drawDists = () => {{
+        const q = document.getElementById('adm-d-q').value.toLowerCase();
+        const rows = dists.filter(d => !q || d.name.toLowerCase().includes(q) || (d.areas||[]).some(a=>a.toLowerCase().includes(q)));
+        document.getElementById('adm-d-rows').innerHTML = rows.map((d,i) => `<tr>
+          <td>${{i+1}}</td>
+          <td class="fw-semibold text-navy">${{esc(d.name)}}</td>
+          <td>${{esc(d.region)}}</td>
+          <td class="small text-muted" style="max-width:340px;">${{esc((d.areas||[]).join(', '))}}</td>
+          <td><strong>${{d.pg_count}}</strong></td>
+          <td class="text-success fw-semibold">${{d.available_beds}}</td>
+          <td><a href="/district.html?slug=${{encodeURIComponent(d.slug)}}" class="btn btn-sm btn-tns-outline py-0 px-2">Open</a></td></tr>`).join('');
+      }};
+      document.getElementById('adm-d-q').addEventListener('input', drawDists);
+      drawDists();
+
+      // Sample allotment queue
+      const sampleReqs = [
+        {{ code: 'TNS-DEMO-101', name: 'Karthik S. (Sample)', pg: pgs[0]?.name || 'Demo PG', room: 'Double Sharing', date: '05 Jan 2027', status: 'Pending' }},
+        {{ code: 'TNS-DEMO-102', name: 'Priya M. (Sample)', pg: pgs[1]?.name || 'Demo PG', room: 'Single Occupancy', date: '10 Jan 2027', status: 'Pending' }},
+        {{ code: 'TNS-DEMO-103', name: 'Arjun R. (Sample)', pg: pgs[2]?.name || 'Demo PG', room: 'Triple Sharing', date: '12 Jan 2027', status: 'Approved' }}
+      ];
+      const drawReqs = () => {{
+        document.getElementById('adm-allot-rows').innerHTML = sampleReqs.map((r,idx) => {{
+          const cls = r.status==='Approved'?'bg-success':(r.status==='Pending'?'bg-warning text-dark':'bg-danger');
+          return `<tr><td class="fw-semibold">${{r.code}}</td><td>${{esc(r.name)}}</td><td>${{esc(r.pg)}}<div class="text-muted">${{r.room}}</div></td><td>${{r.date}}</td>
+            <td><span class="badge rounded-pill ${{cls}}">${{r.status}}</span></td>
+            <td>${{r.status==='Pending'?`<button class="btn btn-sm btn-success py-0 px-2 me-1" data-i="${{idx}}" data-s="Approved">Approve</button><button class="btn btn-sm btn-outline-danger py-0 px-2" data-i="${{idx}}" data-s="Rejected">Reject</button>`:'&mdash;'}}</td></tr>`;
+        }}).join('');
+        document.querySelectorAll('#adm-allot-rows button').forEach(b => b.addEventListener('click', () => {{
+          sampleReqs[Number(b.dataset.i)].status = b.dataset.s; drawReqs();
+        }}));
+      }};
+      drawReqs();
+    }});
+    </script>"""
+    with open(os.path.join(OUT, "admin.html"), "w", encoding="utf-8") as f:
+        f.write(_page_shell("Admin Dashboard (Demo) – TN Smart Stay", admin_body, extra_scripts=admin_script))
+
+    # 10. about.html & 404.html
     about_body = """<section class="page-hero"><div class="container"><h1 class="display-6 fw-bold">About TN Smart Stay</h1></div></section>
     <section class="py-5"><div class="container"><div class="glass-card p-4">
       <h2 class="h4">Full-Stack Architecture &amp; Deployment Note</h2>
-      <p class="text-muted">This Netlify site is a static preview exported directly from the TN Smart Stay Flask + MySQL 8+ + Scikit-learn repository so visitors can explore all 38 districts, 456 sample PG listings, photo galleries, Leaflet maps, and ML evaluation charts.</p>
+      <p class="text-muted">This Netlify site is a static preview exported directly from the TN Smart Stay Flask + MySQL 8+ + Scikit-learn repository so visitors can explore all 38 districts, 267 localities, 557 sample PG listings, photo galleries, Leaflet maps, and ML evaluation charts.</p>
       <p class="text-muted mb-0">For the complete dynamic backend (user/owner/admin authentication, MySQL relational persistence, image uploads, and transactional bed allotment), deploy the repository to Render or Railway using the included <code>render.yaml</code> and <code>Procfile</code>.</p>
     </div></div></section>"""
     with open(os.path.join(OUT, "about.html"), "w", encoding="utf-8") as f:

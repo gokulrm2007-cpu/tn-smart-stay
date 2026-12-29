@@ -16,21 +16,21 @@
 
 <div class="bg-navy text-white-50 py-1 px-3 small d-none d-md-block">
   <div class="container d-flex justify-content-between align-items-center">
-    <span><i class="bi bi-geo-alt-fill text-emerald me-1"></i><strong>TN Smart Stay</strong> &middot; Public Demo Preview (38 Districts &middot; 267 Areas &middot; 557 Sample PGs)</span>
-    <span><i class="bi bi-info-circle me-1"></i>Full MySQL auth, uploads &amp; bookings run in Flask backend</span>
+    <span><i class="bi bi-geo-alt-fill text-emerald me-1"></i><strong>TN Smart Stay</strong> &middot; Find Your Stay. Explore 38 Districts. Predict Smart Property Prices.</span>
+    <span><i class="bi bi-shield-check text-emerald me-1"></i>38 Districts &middot; 267 Localities</span>
   </div>
 </div>
 <header class="sticky-top tns-navbar">
   <nav class="navbar navbar-expand-xl py-2" aria-label="Main navigation">
     <div class="container-fluid px-3 px-xxl-5">
-      <a class="navbar-brand" href="/index.html">
+      <a class="navbar-brand" href="/home.html">
         <span class="brand-mark"><i class="bi bi-houses-fill"></i></span>
         <span>TN <span class="text-teal">Smart Stay</span></span>
       </a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav mx-auto align-items-xl-center gap-xl-1 mb-2 mb-xl-0">
-          <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/home.html">Home</a></li>
           <li class="nav-item"><a class="nav-link" href="/districts.html">38 Districts</a></li>
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Find PG</a>
@@ -52,7 +52,7 @@
           <li class="nav-item"><a class="nav-link" href="/about.html">About</a></li>
         </ul>
         <div class="d-flex align-items-center gap-2 flex-nowrap flex-shrink-0">
-          <a href="/login.html" class="btn btn-sm btn-tns-outline rounded-pill px-3 text-nowrap"><i class="bi bi-person me-1"></i>User Login</a>
+          <a href="/index.html" class="btn btn-sm btn-tns-outline rounded-pill px-3 text-nowrap"><i class="bi bi-person me-1"></i>User Login</a>
           <a href="/admin-login.html" class="btn btn-sm btn-tns-navy rounded-pill px-3 text-nowrap"><i class="bi bi-shield-lock me-1"></i>Admin Login</a>
         </div>
       </div>
@@ -67,22 +67,22 @@
         <div class="row justify-content-center align-items-stretch g-0 shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 960px; margin-inline: auto;">
           <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 text-white bg-navy-teal">
             <div>
-              <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-3">Resident &amp; PG Owner Portal</span>
-              <h2 class="text-white h3 mb-2">User Login</h2>
-              <p class="small opacity-85">Browse 557 sample PG accommodations across all 38 districts and 267 localities of Tamil Nadu, compare facilities, and estimate house or PG rent prices.</p>
+              <span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-light border-opacity-25 mb-3">TN Smart Stay</span>
+              <h2 class="text-white h3 mb-2">Find Your Stay Across Tamil Nadu</h2>
+              <p class="small opacity-85">Sign in as a Resident or PG Owner to explore verified accommodations across all 38 districts and 267 localities, compare rooms, and predict smart property prices.</p>
             </div>
             <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
-              <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Demo Mode Notice</div>
-              <div>Real accounts, password hashing (Werkzeug), and MySQL persistence run in the Flask backend. This static Netlify page previews the User login flow without requiring any real credentials.</div>
+              <div><i class="bi bi-patch-check-fill text-emerald me-1"></i>557 PG Listings &middot; 38 Districts</div>
+              <div class="mt-1"><i class="bi bi-cpu text-emerald me-1"></i>House Price &amp; PG Rent Predictors</div>
             </div>
           </div>
 
           <div class="col-md-7 p-4 p-lg-5">
             <div class="d-flex align-items-center gap-2 mb-1">
               <i class="bi bi-person-circle text-teal fs-4"></i>
-              <h1 class="h3 mb-0">User / Owner Sign In</h1>
+              <h1 class="h3 mb-0">User Login</h1>
             </div>
-            <p class="text-muted small mb-4">For students, working professionals, and PG owners. Administrators must use the separate Admin Login page.</p>
+            <p class="text-muted small mb-4">Sign in to continue to the TN Smart Stay homepage.</p>
 
             <form id="user-login-form">
               <div class="mb-3">
@@ -94,7 +94,7 @@
               </div>
               <div class="mb-3">
                 <label class="form-label" for="ul-name">Full Name</label>
-                <input id="ul-name" type="text" class="form-control" placeholder="e.g., Priya M.">
+                <input id="ul-name" type="text" class="form-control" placeholder="Enter your full name" required>
               </div>
               <div class="mb-3">
                 <label class="form-label" for="ul-email">Email Address</label>
@@ -103,12 +103,12 @@
               <div class="mb-4">
                 <label class="form-label" for="ul-pwd">Password</label>
                 <div class="input-group">
-                  <input id="ul-pwd" type="password" class="form-control" placeholder="Enter your password (UI preview)" required>
+                  <input id="ul-pwd" type="password" class="form-control" placeholder="Enter your password" required>
                   <button class="btn btn-outline-secondary" type="button" id="ul-toggle-pwd" aria-label="Show password"><i class="bi bi-eye"></i></button>
                 </div>
               </div>
               <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-tns-primary py-2"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In as User</button>
+                <button type="submit" class="btn btn-tns-primary py-2"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In &amp; Continue</button>
               </div>
             </form>
 
@@ -130,36 +130,38 @@
     <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
       <div class="col-lg-5">
         <div class="d-flex align-items-center gap-2 mb-2"><span class="brand-mark"><i class="bi bi-houses-fill"></i></span><h5 class="mb-0 text-white">TN Smart Stay</h5></div>
-        <p class="small opacity-75">Find Your Stay. Explore 38 Districts. Predict Smart Property Prices. Static showcase exported from the full Flask + MySQL 8+ + Scikit-learn repository.</p>
+        <p class="small opacity-75">Find Your Stay. Explore 38 Districts. Predict Smart Property Prices. Complete Tamil Nadu PG accommodation discovery and property price intelligence platform.</p>
       </div>
       <div class="col-6 col-lg-3">
         <h6 class="mb-2">Explore</h6>
         <ul class="list-unstyled d-grid gap-1 small">
+          <li><a href="/home.html">Home</a></li>
           <li><a href="/districts.html">All 38 Districts</a></li>
-          <li><a href="/pgs.html">Find PG (557 Sample)</a></li>
-          <li><a href="/login.html">User Login</a></li>
-          <li><a href="/admin-login.html">Admin Login (Password Protected)</a></li>
+          <li><a href="/pgs.html">Find PG</a></li>
           <li><a href="/house-prediction.html">House Price Prediction</a></li>
           <li><a href="/pg-rent-prediction.html">PG Rent Prediction</a></li>
-          <li><a href="https://github.com/gokulrm2007-cpu/tn-smart-stay" target="_blank" rel="noopener">GitHub Source Code &rarr;</a></li>
         </ul>
       </div>
       <div class="col-6 col-lg-4">
-        <h6 class="mb-2">Preview &amp; Analytics Notice</h6>
-        <p class="small text-warning mb-2">Netlify serves static HTML/CSS/JS/data only. Full MySQL authentication, owner photo uploads, transactional room allotment, and server-side Joblib ML predictions run in the Python Flask app (see <code>render.yaml</code> / <code>README.md</code>).</p>
-        <p class="small mb-0"><span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-success border-opacity-50"><i class="bi bi-fire me-1"></i>Firebase Analytics Connected</span> <span class="opacity-75 ms-1"><code>tn-smart-stay</code> &middot; MySQL 8+ primary DB</span></p>
+        <h6 class="mb-2">Accounts &amp; Support</h6>
+        <ul class="list-unstyled d-grid gap-1 small">
+          <li><a href="/index.html">User / Owner Login</a></li>
+          <li><a href="/admin-login.html">Admin Login</a></li>
+          <li><a href="https://github.com/gokulrm2007-cpu/tn-smart-stay" target="_blank" rel="noopener">GitHub Repository &rarr;</a></li>
+          <li class="pt-1"><span class="opacity-75"><i class="bi bi-envelope text-emerald me-1"></i>support@tnsmartstay.example</span></li>
+        </ul>
       </div>
     </div>
     <div class="d-flex flex-wrap justify-content-between pt-3 small opacity-75">
       <span>&copy; 2026 TN Smart Stay – Tamil Nadu PG &amp; Property Platform</span>
-      <span>Demo Listings &middot; Synthetic ML Estimates</span>
+      <span>38 Districts &middot; 267 Localities &middot; MySQL 8+ &amp; Flask</span>
     </div>
   </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Firebase Web Analytics (Analytics only; MySQL 8+ remains the primary database) -->
+<!-- Firebase Web Analytics -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
@@ -189,13 +191,14 @@
       e.preventDefault();
       const role = document.getElementById('ul-role').value;
       const email = document.getElementById('ul-email').value.trim();
-      const name = document.getElementById('ul-name').value.trim() || email.split('@')[0] || 'Demo User';
+      const name = document.getElementById('ul-name').value.trim() || email.split('@')[0] || 'User';
       sessionStorage.setItem('tns_user_role', role);
       sessionStorage.setItem('tns_user_name', name);
+      sessionStorage.setItem('tns_user_email', email);
       const st = document.getElementById('ul-status');
       st.classList.remove('d-none');
-      st.textContent = 'Signed in (Demo) as ' + name + ' (' + role + '). Redirecting to PG directory...';
-      setTimeout(() => { location.href = '/pgs.html'; }, 400);
+      st.textContent = 'Welcome, ' + name + '! Redirecting to home...';
+      setTimeout(() => { location.href = '/home.html'; }, 350);
     });
     </script>
 </body>

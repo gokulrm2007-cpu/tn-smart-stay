@@ -37,30 +37,9 @@
       {% endfor %}
     </div>
 
-    <!-- Analytics Charts Row -->
-    <div class="row g-4 mb-4">
-      <div class="col-lg-8">
-        <div class="glass-card p-4 h-100">
-          <h2 class="h6 mb-3"><i class="bi bi-bar-chart text-teal me-1"></i>District-Wise PG Count (All 38 Districts)</h2>
-          <div style="height: 270px;"><canvas id="districtBarChart"></canvas></div>
-        </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="glass-card p-4 h-100">
-          <h2 class="h6 mb-3"><i class="bi bi-pie-chart text-teal me-1"></i>PG Category Split</h2>
-          <div style="height: 230px;"><canvas id="categoryDonutChart"></canvas></div>
-          <div class="d-flex justify-content-around small text-center mt-2">
-            <div><strong class="text-navy">{{ stats.mens }}</strong><div class="text-muted">Men's</div></div>
-            <div><strong class="text-teal">{{ stats.womens }}</strong><div class="text-muted">Women's</div></div>
-            <div><strong class="text-emerald">{{ stats.coliving }}</strong><div class="text-muted">Co-Living</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Management Tabs -->
     <ul class="nav nav-pills flex-wrap gap-2 mb-3" role="tablist">
-      <li class="nav-item"><button class="nav-link active rounded-pill" data-bs-toggle="pill" data-bs-target="#adm-pgs" type="button">PG Verification ({{ stats.pending_pgs }} pending)</button></li>
+      <li class="nav-item"><button class="nav-link active rounded-pill" data-bs-toggle="pill" data-bs-target="#adm-pgs" type="button">PG Listing Approval ({{ stats.pending_pgs }} pending)</button></li>
       <li class="nav-item"><button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#adm-allot" type="button">Allotment Requests</button></li>
       <li class="nav-item"><button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#adm-districts" type="button">Districts &amp; Areas</button></li>
       <li class="nav-item"><button class="nav-link rounded-pill" data-bs-toggle="pill" data-bs-target="#adm-users" type="button">Users &amp; Owners</button></li>
@@ -70,11 +49,14 @@
     </ul>
 
     <div class="tab-content">
-      <!-- Tab 1: PG Verification -->
+      <!-- Tab 1: PG Listing Approval -->
       <div class="tab-pane fade show active" id="adm-pgs">
         <div class="glass-card p-4">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h5 mb-0">Manage &amp; Verify PG Listings</h2>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div>
+              <h2 class="h5 mb-0">PG Listing Approval (Admin Review)</h2>
+              <p class="small text-muted mb-0">Review owner-submitted listings: <strong>Approve</strong> grants the public Verified badge, <strong>Reject</strong> hides it from verified results, or set back to <strong>Pending</strong>.</p>
+            </div>
             <div class="btn-group btn-group-sm">
               <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary {% if not status_filter %}active{% endif %}">All</a>
               <a href="{{ url_for('admin.dashboard', status='Pending Verification') }}" class="btn btn-outline-warning {% if status_filter == 'Pending Verification' %}active{% endif %}">Pending</a>
@@ -82,31 +64,39 @@
               <a href="{{ url_for('admin.dashboard', status='Rejected') }}" class="btn btn-outline-danger {% if status_filter == 'Rejected' %}active{% endif %}">Rejected</a>
             </div>
           </div>
-          <div tabindex="0" role="region" aria-label="PG verification table" class="table-wrapper" style="max-height: 460px;">
+          <div tabindex="0" role="region" aria-label="PG approval table" class="table-wrapper" style="max-height: 460px;">
             <table class="table table-hover align-middle small">
               <thead>
-                <tr><th>PG Name</th><th>District</th><th>Category</th><th>Min Rent</th><th>Beds</th><th>Status</th><th>Action</th></tr>
+                <tr><th>PG Name</th><th>District</th><th>Category</th><th>Min Rent</th><th>Beds</th><th>Status</th><th>Decision</th></tr>
               </thead>
               <tbody>
                 {% for pg in managed_pgs %}
                   <tr>
-                    <td><a href="{{ url_for('pg.pg_detail', slug=pg.slug) }}" class="fw-semibold text-navy">{{ pg.name }}</a>{% if pg.is_sample %} <span class="badge badge-demo">Sample</span>{% endif %}</td>
+                    <td><a href="{{ url_for('pg.pg_detail', slug=pg.slug) }}" class="fw-semibold text-navy">{{ pg.name }}</a></td>
                     <td>{{ pg.district.name }}</td>
                     <td>{{ pg.category }}</td>
                     <td>{{ pg.min_rent | inr }}</td>
                     <td>{{ pg.total_available_beds }}</td>
-                    <td><span class="badge rounded-pill {% if pg.is_verified %}badge-verified{% else %}badge-demo{% endif %}">{{ pg.verification_status }}</span></td>
+                    <td>
+                      {% set b_cls = 'badge-verified' if pg.verification_status == 'Verified' else ('bg-danger text-white' if pg.verification_status == 'Rejected' else 'badge-demo') %}
+                      <span class="badge rounded-pill {{ b_cls }}">{{ pg.verification_status }}</span>
+                    </td>
                     <td>
                       <div class="d-flex gap-1">
                         <form method="POST" action="{{ url_for('admin.verify_pg', pg_id=pg.id) }}">
                           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                           <input type="hidden" name="status" value="Verified">
-                          <button type="submit" class="btn btn-sm btn-success py-0 px-2">Verify</button>
+                          <button type="submit" class="btn btn-sm btn-success py-0 px-2">Approve</button>
                         </form>
                         <form method="POST" action="{{ url_for('admin.verify_pg', pg_id=pg.id) }}">
                           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                           <input type="hidden" name="status" value="Rejected">
                           <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Reject</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.verify_pg', pg_id=pg.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <input type="hidden" name="status" value="Pending Verification">
+                          <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2">Pending</button>
                         </form>
                       </div>
                     </td>
@@ -375,52 +365,4 @@
 </section>
 {% endblock %}
 
-{% block extra_scripts %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const distLabels = {{ district_pg_stats | map(attribute=0) | list | tojson }};
-    const distCounts = {{ district_pg_stats | map(attribute=1) | list | tojson }};
-
-    const barCtx = document.getElementById("districtBarChart");
-    if (barCtx && typeof Chart !== "undefined") {
-      new Chart(barCtx, {
-        type: "bar",
-        data: {
-          labels: distLabels,
-          datasets: [{
-            label: "PG Listings",
-            data: distCounts,
-            backgroundColor: "#0f766e",
-            borderRadius: 4
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { font: { size: 9 }, maxRotation: 60, minRotation: 45 } },
-            y: { beginAtZero: true }
-          }
-        }
-      });
-    }
-
-    const donutCtx = document.getElementById("categoryDonutChart");
-    if (donutCtx && typeof Chart !== "undefined") {
-      new Chart(donutCtx, {
-        type: "doughnut",
-        data: {
-          labels: ["Men's PG", "Women's PG", "Co-Living PG"],
-          datasets: [{
-            data: [{{ stats.mens }}, {{ stats.womens }}, {{ stats.coliving }}],
-            backgroundColor: ["#0d2b52", "#0f766e", "#10b981"]
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-    }
-  });
-</script>
-{% endblock %}
+{% block extra_scripts %}{% endblock %}

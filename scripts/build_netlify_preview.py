@@ -104,6 +104,28 @@ COMMON_FOOTER = """
 """
 
 
+FIREBASE_ANALYTICS_SNIPPET = """
+<!-- Firebase Web Analytics (Analytics only; MySQL 8+ remains the primary database) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBUznfVRAa-OqZG7oPzSOqoaoUoNNP3jeE",
+    authDomain: "tn-smart-stay.firebaseapp.com",
+    projectId: "tn-smart-stay",
+    storageBucket: "tn-smart-stay.firebasestorage.app",
+    messagingSenderId: "512718629159",
+    appId: "1:512718629159:web:0c9f64eb832c8c6a5de102",
+    measurementId: "G-W5JK61KENW"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+</script>
+"""
+
+
 def _page_shell(title: str, body_html: str, extra_head: str = "", extra_scripts: str = "") -> str:
     return f"""<!doctype html>
 <html lang="en">
@@ -126,6 +148,7 @@ def _page_shell(title: str, body_html: str, extra_head: str = "", extra_scripts:
 </main>
 {COMMON_FOOTER}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{FIREBASE_ANALYTICS_SNIPPET}
 {extra_scripts}
 </body>
 </html>

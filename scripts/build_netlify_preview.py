@@ -91,8 +91,9 @@ COMMON_FOOTER = """
         </ul>
       </div>
       <div class="col-6 col-lg-4">
-        <h6 class="mb-2">Preview Notice</h6>
-        <p class="small text-warning mb-0">Netlify serves static HTML/CSS/JS/data only. Full MySQL authentication, owner photo uploads, transactional room allotment, and server-side Joblib ML predictions run in the Python Flask app (see <code>render.yaml</code> / <code>README.md</code>).</p>
+        <h6 class="mb-2">Preview &amp; Analytics Notice</h6>
+        <p class="small text-warning mb-2">Netlify serves static HTML/CSS/JS/data only. Full MySQL authentication, owner photo uploads, transactional room allotment, and server-side Joblib ML predictions run in the Python Flask app (see <code>render.yaml</code> / <code>README.md</code>).</p>
+        <p class="small mb-0"><span class="badge rounded-pill bg-success bg-opacity-25 text-white border border-success border-opacity-50"><i class="bi bi-fire me-1"></i>Firebase Analytics Connected</span> <span class="opacity-75 ms-1"><code>tn-smart-stay</code> &middot; MySQL 8+ primary DB</span></p>
       </div>
     </div>
     <div class="d-flex flex-wrap justify-content-between pt-3 small opacity-75">

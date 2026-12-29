@@ -5,7 +5,8 @@
 A complete, responsive, database-driven Flask + MySQL 8+ + Bootstrap 5 + Scikit-learn web application built for B.Sc Computer Science final-year project and professional internship demonstration.
 
 - **GitHub Repository:** https://github.com/gokulrm2007-cpu/tn-smart-stay
-- **Live Netlify Static Preview:** https://tn-smart-stay.netlify.app
+- **Public Netlify Demo (No login required):** https://tn-smart-stay.netlify.app
+- **Firebase Project (Web Analytics Connected):** `tn-smart-stay` (`G-W5JK61KENW` — Analytics only; **MySQL 8+** remains the primary database). Firebase Hosting config (`firebase.json`, `.firebaserc`) is also ready for `https://tn-smart-stay.web.app`.
 - **Detailed Source Code & Viva Explanation:** [PROJECT_EXPLANATION.md](PROJECT_EXPLANATION.md)
 - **MySQL 8+ Relational Schema:** [schema.sql](schema.sql)
 - **Automated MySQL Setup Script:** [scripts/setup_mysql.py](scripts/setup_mysql.py)

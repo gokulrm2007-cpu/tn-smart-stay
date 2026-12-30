@@ -78,7 +78,7 @@
                     <td>{{ pg.min_rent | inr }}</td>
                     <td>{{ pg.total_available_beds }}</td>
                     <td>
-                      {% set b_cls = 'badge-verified' if pg.verification_status == 'Verified' else ('bg-danger text-white' if pg.verification_status == 'Rejected' else 'badge-demo') %}
+                      {% set b_cls = 'badge-verified' if pg.verification_status == 'Verified' else ('bg-danger text-white' if pg.verification_status == 'Rejected' else 'badge-pending') %}
                       <span class="badge rounded-pill {{ b_cls }}">{{ pg.verification_status }}</span>
                     </td>
                     <td>
@@ -232,7 +232,7 @@
                       <tr>
                         <td><div class="fw-semibold">{{ o.business_name }}</div><div class="text-muted">{{ o.user.email }}</div></td>
                         <td>{{ o.contact_phone }}</td>
-                        <td><span class="badge {% if o.verification_status == 'Verified' %}badge-verified{% else %}badge-demo{% endif %}">{{ o.verification_status }}</span></td>
+                        <td><span class="badge {% if o.verification_status == 'Verified' %}badge-verified{% else %}badge-pending{% endif %}">{{ o.verification_status }}</span></td>
                         <td>
                           <form method="POST" action="{{ url_for('admin.verify_owner', owner_id=o.id) }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="Verified">

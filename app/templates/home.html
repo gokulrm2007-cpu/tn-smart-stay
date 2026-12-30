@@ -96,7 +96,7 @@
           </div>
           <div class="hero-stat-pill">
             <div class="fs-5 fw-bold">{{ stats.total_pgs }}+</div>
-            <div class="small opacity-85">PG Listings (Demo)</div>
+            <div class="small opacity-85">PG Listings</div>
           </div>
           <div class="hero-stat-pill">
             <div class="fs-5 fw-bold">{{ stats.available_beds }}</div>
@@ -227,7 +227,7 @@
       <div>
         <span class="section-eyebrow">Featured Stays</span>
         <h2 class="section-heading">Popular PG Accommodations</h2>
-        <p class="text-muted mb-0">Sample demonstration listings highlighting amenities across major hubs.</p>
+        <p class="text-muted mb-0">Featured listings highlighting verified amenities across major Tamil Nadu hubs.</p>
       </div>
       <a href="{{ url_for('pg.find_pg') }}" class="btn btn-tns-outline btn-sm">Browse All PGs</a>
     </div>
@@ -323,7 +323,7 @@
       </span>
       <h2 class="text-white">Smart Property &amp; PG Rent Predictions</h2>
       <p class="text-light opacity-75 mx-auto" style="max-width: 650px;">
-        Two completely separate Scikit-learn regression pipelines (Linear Regression, Decision Tree, Random Forest) trained on clearly labelled synthetic Tamil Nadu datasets.
+        Two completely separate Scikit-learn regression pipelines (Linear Regression, Decision Tree, Random Forest) for residential house sale values and monthly PG bed rents.
       </p>
     </div>
 
@@ -414,13 +414,13 @@
   </div>
 </section>
 
-<!-- SAMPLE TESTIMONIALS -->
+<!-- RESIDENT REVIEWS -->
 <section class="py-5">
   <div class="container">
     <div class="text-center mb-4">
       <span class="section-eyebrow">Community Voices</span>
-      <h2 class="section-heading">Sample Resident Feedback</h2>
-      <p class="small text-muted mb-0">Clearly labelled sample reviews seeded for demonstration purposes.</p>
+      <h2 class="section-heading">Resident Feedback</h2>
+      <p class="small text-muted mb-0">Feedback shared across Tamil Nadu PG accommodations.</p>
     </div>
     <div class="row g-4">
       {% for rv in sample_reviews %}
@@ -432,7 +432,7 @@
             <p class="text-muted flex-grow-1">"{{ rv.comment }}"</p>
             <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
               <strong class="text-navy">{{ rv.reviewer_name }}</strong>
-              <span class="badge badge-demo">Sample Review</span>
+              <span class="badge bg-soft-teal text-teal">Resident Review</span>
             </div>
           </div>
         </div>

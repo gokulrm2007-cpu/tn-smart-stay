@@ -171,10 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pg.category === "Men's" ? "badge-cat-mens" : pg.category === "Women's" ? "badge-cat-womens" : "badge-cat-coliving";
     const statusBadge = pg.is_verified
       ? '<span class="badge rounded-pill badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>'
-      : '<span class="badge rounded-pill badge-demo">Pending Review</span>';
-    const sampleBadge = pg.is_sample
-      ? '<span class="badge rounded-pill badge-demo ms-1">Sample</span>'
-      : "";
+      : '<span class="badge rounded-pill badge-pending">Pending Review</span>';
     const availBadge =
       pg.available_beds > 0
         ? `<span class="text-success fw-semibold small"><i class="bi bi-door-open me-1"></i>${pg.available_beds} beds left</span>`
@@ -187,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <img src="${escapeHtml(pg.primary_image)}" alt="${escapeHtml(pg.name)}" loading="lazy" onerror="this.src='/static/images/pg-fallback.svg'">
             <div class="pg-badge-stack">
               <span class="badge rounded-pill ${catClass}">${escapeHtml(pg.category)}</span>
-              <div>${statusBadge}${sampleBadge}</div>
+              <div>${statusBadge}</div>
             </div>
           </div>
           <div class="p-3 d-flex flex-column flex-grow-1">

@@ -11,7 +11,7 @@ This script:
     - Connects to your MySQL 8+ server using PyMySQL
     - Creates the database (utf8mb4) if it does not already exist
     - Applies schema.sql statement-by-statement
-    - Runs seed_data.py to insert all 38 districts, 166 areas, and 456 sample PGs
+    - Runs seed_data.py to insert all 38 districts, areas, and initial PG listings
     - Prints a verification summary of all tables and row counts
 """
 
@@ -87,7 +87,7 @@ def main():
             cur.execute(stmt)
         print(f"Applied schema.sql ({len(statements)} statements checked).")
 
-    # Seed initial data (38 districts + 456 sample PGs)
+    # Seed initial data (38 districts + PG listings)
     print("\nRunning seed_data.py...")
     from seed_data import seed_all
     seed_all()

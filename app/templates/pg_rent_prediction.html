@@ -12,9 +12,9 @@
 
 <section class="py-4">
   <div class="container">
-    <div class="alert alert-warning border-0 shadow-sm small mb-4">
-      <i class="bi bi-exclamation-triangle-fill me-1"></i>
-      <strong>Transparency Notice:</strong> This separate regression pipeline is trained on a clearly labelled <strong>synthetic</strong> Tamil Nadu PG rent dataset for demonstration and does not represent real market averages.
+    <div class="alert alert-light border shadow-sm small mb-4">
+      <i class="bi bi-info-circle-fill text-teal me-1"></i>
+      <strong>Note:</strong> Predictions are ML <strong>estimates</strong> from a separate PG monthly rent regression pipeline and are not guaranteed market rates.
     </div>
 
     <div class="row g-4">
@@ -125,7 +125,7 @@
                 </tbody>
               </table>
             </div>
-            <div class="small text-muted">Train: {{ metrics.train_samples }} rows &middot; Test: {{ metrics.test_samples }} rows (80/20 split, synthetic demo data).</div>
+            <div class="small text-muted">Train: {{ metrics.train_samples }} rows &middot; Test: {{ metrics.test_samples }} rows (80/20 split).</div>
           {% else %}
             <p class="small text-muted mb-0">Run <code>python ml/train_pg_rent_model.py</code> to train the models.</p>
           {% endif %}

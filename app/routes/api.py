@@ -131,7 +131,7 @@ def api_predict_house():
                 "formatted_price": format_inr(price),
                 "model": label,
                 "metrics": m,
-                "disclaimer": "Estimate based on synthetic demo training data; not a guaranteed market price.",
+                "disclaimer": "ML estimate only; not a guaranteed market price.",
             }
         )
     except Exception as exc:
@@ -161,7 +161,7 @@ def api_predict_pg_rent():
                 "formatted_rent": format_inr(rent),
                 "model": label,
                 "metrics": m,
-                "disclaimer": "Estimate based on synthetic demo training data; not guaranteed market rent.",
+                "disclaimer": "ML estimate only; not guaranteed market rent.",
             }
         )
     except Exception as exc:

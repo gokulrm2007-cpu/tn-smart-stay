@@ -232,7 +232,7 @@
     function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function pgCard(p){
       const cc = p.category==="Men's" ? 'badge-cat-mens' : (p.category==="Women's" ? 'badge-cat-womens' : 'badge-cat-coliving');
-      const vb = p.verified ? '<span class="badge rounded-pill badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>' : '<span class="badge rounded-pill badge-demo">Pending</span>';
+      const vb = p.verified ? '<span class="badge rounded-pill badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>' : '<span class="badge rounded-pill badge-pending">Pending</span>';
       return `<div class="col-md-6 col-xl-4"><article class="pg-card h-100 d-flex flex-column">
         <div class="pg-card-media"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.src='/static/images/pg-fallback.svg'">
           <div class="pg-badge-stack"><span class="badge rounded-pill ${cc}">${esc(p.category)}</span><div>${vb}</div></div>
@@ -312,7 +312,7 @@
         const st = document.getElementById('adm-pg-status').value;
         const rows = pgs.filter(p => (!q || (p.name+' '+p.district+' '+p.area).toLowerCase().includes(q)) && (!st || p.statusLabel === st)).slice(0, 50);
         document.getElementById('adm-pg-rows').innerHTML = rows.map(p => {
-          const cls = p.statusLabel==='Verified'?'badge-verified':(p.statusLabel==='Rejected'?'bg-danger text-white':'badge-demo');
+          const cls = p.statusLabel==='Verified'?'badge-verified':(p.statusLabel==='Rejected'?'bg-danger text-white':'badge-pending');
           return `<tr>
             <td><a href="/pg.html?slug=${encodeURIComponent(p.slug)}" class="fw-semibold text-navy">${esc(p.name)}</a></td>
             <td>${esc(p.area)}, ${esc(p.district)}</td>

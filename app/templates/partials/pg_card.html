@@ -10,10 +10,7 @@
           {% if pg.is_verified %}
             <span class="badge rounded-pill badge-verified shadow-sm"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
           {% else %}
-            <span class="badge rounded-pill badge-demo shadow-sm">Pending Review</span>
-          {% endif %}
-          {% if pg.is_sample %}
-            <span class="badge rounded-pill badge-demo shadow-sm" title="Demonstration sample listing">Sample</span>
+            <span class="badge rounded-pill badge-pending shadow-sm">Pending Review</span>
           {% endif %}
         </div>
       </div>

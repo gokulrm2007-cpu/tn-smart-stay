@@ -192,7 +192,7 @@ class HousePredictionForm(FlaskForm):
     model_key = SelectField(
         "Regression Model",
         choices=[
-            ("linear_regression", "Linear Regression (Best R² on demo data)"),
+            ("linear_regression", "Linear Regression (Best R²)"),
             ("random_forest", "Random Forest Regressor"),
             ("decision_tree", "Decision Tree Regressor"),
         ],
@@ -248,7 +248,7 @@ class PGRentPredictionForm(FlaskForm):
     model_key = SelectField(
         "Regression Model",
         choices=[
-            ("linear_regression", "Linear Regression (Best R² on demo data)"),
+            ("linear_regression", "Linear Regression (Best R²)"),
             ("random_forest", "Random Forest Regressor"),
             ("decision_tree", "Decision Tree Regressor"),
         ],

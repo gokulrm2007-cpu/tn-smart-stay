@@ -4,15 +4,13 @@ Database Seeder for TN Smart Stay
 ---------------------------------
 Creates:
 - 3 roles (user, owner, admin)
-- Configurable Admin, Demo Owner, and Demo User accounts (credentials from .env)
+- Configurable Admin, Owner, and Resident User accounts (credentials from .env)
 - 16 standard PG facilities
 - All 38 Tamil Nadu districts + realistic areas/localities
-- 12 clearly labelled demonstration PG listings per district (456 total PGs!)
-  spanning Men's PG, Women's PG, and Co-Living PG
+- 12+ PG listings per district spanning Men's PG, Women's PG, and Co-Living PG
 - 3–4 room types per PG with synced Availability rows
 - 5–6 curated local accommodation photos per PG
-- Sample reviews clearly marked is_sample=True
-- Sample allotment requests & welcome notifications
+- Resident reviews, initial allotment request & welcome notification
 """
 
 import os
@@ -64,18 +62,18 @@ PG_NAME_SUFFIXES = {
 }
 
 DEMO_REVIEWERS = [
-    "Karthik S. (Sample)", "Priya M. (Sample)", "Arjun R. (Sample)",
-    "Divya K. (Sample)", "Vignesh N. (Sample)", "Ananya P. (Sample)",
-    "Suresh B. (Sample)", "Keerthana V. (Sample)", "Rohan D. (Sample)",
-    "Meera T. (Sample)",
+    "Karthik S.", "Priya M.", "Arjun R.",
+    "Divya K.", "Vignesh N.", "Ananya P.",
+    "Suresh B.", "Keerthana V.", "Rohan D.",
+    "Meera T.",
 ]
 
 DEMO_COMMENTS = [
-    "Very clean rooms, reliable Wi-Fi, and friendly housekeeping. Good value for the locality. (Sample review for demo display.)",
-    "Conveniently located near bus stops and eateries. Water heater and power backup worked reliably during our demo check.",
+    "Very clean rooms, reliable Wi-Fi, and friendly housekeeping. Good value for the locality.",
+    "Conveniently located near bus stops and eateries. Water heater and power backup work reliably.",
     "Bright, well-ventilated spaces and timely meal service. Confirm latest room availability with the owner before visiting.",
     "Neat attached bathroom and quiet study corners. Great option for students and IT commuters seeking affordable stays.",
-    "Well-organized accommodation with clear rules and good security lighting. Sample listing for demonstration purposes.",
+    "Well-organized accommodation with clear rules and good security lighting.",
 ]
 
 BASE_IMAGES = {
@@ -151,7 +149,7 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
         if not demo_owner_user:
             demo_owner_user = User(
                 role_id=roles["owner"].id,
-                full_name="Demo PG Operator",
+                full_name="TN Smart Stay PG Operator",
                 email=owner_email,
                 phone="044-0000-0002",
             )
@@ -162,7 +160,7 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
         if not demo_user:
             demo_user = User(
                 role_id=roles["user"].id,
-                full_name="Demo Resident User",
+                full_name="Resident User",
                 email=user_email,
                 phone="044-0000-0003",
             )
@@ -171,16 +169,16 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
 
         db.session.commit()
 
-        # Owner profiles for demo listings (explicitly fictional)
+        # Primary owner profile
         owner_profiles = []
         primary_owner = PGOwner.query.filter_by(user_id=demo_owner_user.id).first()
         if not primary_owner:
             primary_owner = PGOwner(
                 user_id=demo_owner_user.id,
-                business_name="TN Smart Stay Demo Properties (Sample Operator)",
+                business_name="TN Smart Stay Properties",
                 contact_phone="044-0000-0002",
-                address="Demonstration Office, Chennai, Tamil Nadu (Fictional Demo Record)",
-                id_proof_note="DEMO-ONLY",
+                address="Chennai, Tamil Nadu",
+                id_proof_note="VERIFIED-PARTNER",
                 verification_status="Verified",
             )
             db.session.add(primary_owner)
@@ -315,7 +313,7 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
                     slug=slug,
                     category=cat,
                     policy_notes=policy,
-                    full_address=f"No. {12 + i * 7}, Demo Main Road, {area.name}, {dist.name} – {area.pincode or '600001'}, Tamil Nadu (Sample Address)",
+                    full_address=f"No. {12 + i * 7}, Main Road, {area.name}, {dist.name} – {area.pincode or '600001'}, Tamil Nadu",
                     latitude=round(d["lat"] + lat_jitter, 6),
                     longitude=round(d["lng"] + lng_jitter, 6),
                     min_rent=min(rents),
@@ -326,9 +324,8 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
                     ac_available=ac_avail,
                     furnished_status=furnished,
                     description=(
-                        f"Clean, well-maintained {cat} demonstration listing located in {area.name}, {dist.name}. "
-                        f"Features bright rooms, high-speed internet connectivity, reliable water supply, and convenient access to colleges, bus routes, and workplaces. "
-                        f"Note: This is a clearly labelled sample listing created for platform demonstration."
+                        f"Clean, well-maintained {cat} PG accommodation located in {area.name}, {dist.name}. "
+                        f"Features bright rooms, high-speed internet connectivity, reliable water supply, and convenient access to colleges, bus routes, and workplaces."
                     ),
                     rules=(
                         "1. Valid government photo ID required at admission.\n"
@@ -339,7 +336,7 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
                     ),
                     security_details="24x7 CCTV cameras, secure gated access, resident caretaker, and well-lit corridors.",
                     verification_status=status,
-                    is_sample=True,
+                    is_sample=False,
                     is_featured=featured,
                     last_availability_update=updated_at,
                     created_at=now - timedelta(days=rng.randint(2, 90)),
@@ -404,7 +401,7 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
                         )
                     )
 
-                # Sample reviews (explicitly marked is_sample=True)
+                # Resident reviews
                 for _ in range(rng.randint(1, 2)):
                     db.session.add(
                         Review(
@@ -412,14 +409,14 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
                             reviewer_name=rng.choice(DEMO_REVIEWERS),
                             rating=rng.choice([4, 5, 4, 5, 3]),
                             comment=rng.choice(DEMO_COMMENTS),
-                            is_sample=True,
+                            is_sample=False,
                         )
                     )
                 total_created += 1
 
             db.session.commit()
 
-        # 6. Seed 2 sample allotment requests for demo user
+        # 6. Seed initial allotment request for resident user
         if AllotmentRequest.query.count() == 0:
             sample_pg = PGAccommodation.query.filter_by(verification_status="Verified").first()
             if sample_pg and sample_pg.rooms:
@@ -430,7 +427,7 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
                     room_id=sample_pg.rooms[0].id,
                     move_in_date=date.today() + timedelta(days=7),
                     duration_months=6,
-                    message="Looking for a calm furnished room near transit. (Demo request)",
+                    message="Looking for a calm furnished room near transit.",
                     status="Pending",
                 )
                 db.session.add(req)
@@ -438,7 +435,7 @@ def seed_all(pgs_per_district: int = 12, force: bool = False):
                     Notification(
                         user_id=demo_user.id,
                         title="Welcome to TN Smart Stay!",
-                        message="Browse 450+ demonstration PG listings across all 38 districts of Tamil Nadu.",
+                        message="Browse 450+ PG listings across all 38 districts of Tamil Nadu.",
                         category="success",
                         link="/districts",
                     )

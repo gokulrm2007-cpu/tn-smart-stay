@@ -133,7 +133,7 @@
                   <td class="fw-semibold">{{ pg.min_rent | inr }} – {{ pg.max_rent | inr }}</td>
                   <td><strong class="text-success">{{ pg.total_available_beds }}</strong> / {{ pg.total_beds_capacity }}</td>
                   <td>
-                    <span class="badge rounded-pill {% if pg.is_verified %}badge-verified{% else %}badge-demo{% endif %}">{{ pg.verification_status }}</span>
+                    <span class="badge rounded-pill {% if pg.is_verified %}badge-verified{% else %}badge-pending{% endif %}">{{ pg.verification_status }}</span>
                   </td>
                   <td>
                     <a href="{{ url_for('owner.manage_pg', pg_id=pg.id) }}" class="btn btn-sm btn-tns-outline py-1 px-2">Manage</a>

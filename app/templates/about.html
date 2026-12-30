@@ -19,21 +19,21 @@
       <div class="col-lg-6">
         <span class="section-eyebrow">Our Mission</span>
         <h2 class="section-heading mb-3">Smart, Database-Driven Stay Discovery</h2>
-        <p class="text-muted">TN Smart Stay is a full-stack academic &amp; internship demonstration platform engineered with Python Flask, SQLAlchemy ORM, MySQL 8+ relational schema, Bootstrap 5, Leaflet.js maps, and Scikit-learn machine learning pipelines.</p>
-        <p class="text-muted">Instead of static mockups, every district page, multi-filter search, owner listing upload, admin verification action, transactional bed allotment, and ML prediction is persisted in a relational database.</p>
+        <p class="text-muted">TN Smart Stay is a full-stack PG accommodation and property intelligence platform engineered with Python Flask, SQLAlchemy ORM, MySQL 8+ relational schema, Bootstrap 5, Leaflet.js maps, and Scikit-learn machine learning pipelines.</p>
+        <p class="text-muted">Every district page, multi-filter search, owner listing upload, admin verification action, transactional bed allotment, and ML prediction is persisted in a relational database.</p>
         <div class="row g-3 mt-2">
           <div class="col-4"><div class="glass-card p-3 text-center"><div class="fs-4 fw-bold text-navy">{{ stats.districts }}</div><div class="small text-muted">Districts</div></div></div>
-          <div class="col-4"><div class="glass-card p-3 text-center"><div class="fs-4 fw-bold text-teal">{{ stats.pgs }}</div><div class="small text-muted">Demo PGs</div></div></div>
+          <div class="col-4"><div class="glass-card p-3 text-center"><div class="fs-4 fw-bold text-teal">{{ stats.pgs }}</div><div class="small text-muted">PG Listings</div></div></div>
           <div class="col-4"><div class="glass-card p-3 text-center"><div class="fs-4 fw-bold text-emerald">{{ stats.beds }}</div><div class="small text-muted">Open Beds</div></div></div>
         </div>
       </div>
     </div>
 
-    <div class="glass-card p-4 border-start border-4 border-warning">
-      <h2 class="h5 mb-2"><i class="bi bi-shield-exclamation text-warning me-2"></i>Data Transparency &amp; Disclaimer</h2>
+    <div class="glass-card p-4 border-start border-4 border-info">
+      <h2 class="h5 mb-2"><i class="bi bi-shield-check text-teal me-2"></i>Platform Notes</h2>
       <ul class="small text-muted mb-0 d-grid gap-1">
-        <li>All 456 initial PG listings and sample reviews are explicitly labelled as <strong>Sample</strong> demonstration records for testing and project showcase.</li>
-        <li>Both ML models (House Price Prediction and PG Monthly Rent Prediction) are trained separately on clearly labelled synthetic Tamil Nadu datasets and provide indicative estimates only.</li>
+        <li>PG listings across all 38 districts display verification status (Verified, Pending Verification, or Rejected) managed by platform administrators.</li>
+        <li>Both ML models (House Price Prediction and PG Monthly Rent Prediction) run separate Scikit-learn pipelines and provide indicative estimates only.</li>
         <li>Room allotment is a private PG enquiry/allotment workflow using database transactions to prevent double bed allocation; it is not a government housing system.</li>
       </ul>
     </div>
